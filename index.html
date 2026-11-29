@@ -534,31 +534,37 @@ table.prev-tbl tr:last-child td,#preview-table tr:last-child td { border-bottom:
 .ton-input { width:100%; padding:5px 8px; border:1.5px solid var(--border); border-radius:7px; font-size:12px; font-weight:700; font-family:var(--f); color:var(--t1); outline:none; text-align:right; background:#fff; }
 .ton-input:focus { border-color:var(--c1); }
 .exp-row { display:flex; gap:8px; }
-.tk-title{font-size:14px;font-weight:bold;text-align:center;margin-bottom:2px}
-.tk-drug{font-size:12.5px;margin-bottom:1px}
-.tk-hamluong{font-size:11.5px;margin-bottom:10px;color:#333}
-.tk-table{width:100%;border-collapse:collapse;font-size:11.5px}
-.tk-table th,.tk-table td{border:1px solid #000;padding:3px 6px;vertical-align:middle}
-.tk-table th{text-align:center;font-weight:bold;background:#f5f5f5;white-space:nowrap}
-.tk-table td.ctr{text-align:center}.tk-table td.r{text-align:right;font-weight:700}.tk-table td.kk{font-style:italic;color:#555}
-.tk-row-kk{background:#fafafa}.tk-row-nhap{background:#f0fff8}.tk-row-phongmo{background:#f5f0ff}.tk-row-tra{background:#fff8ec}
-/* ── Thẻ kho: xem trước phân biệt dòng RÕ (CHỈ trên màn hình; in PDF / Excel dùng mẫu riêng nên không đổi) ── */
-#a4-page .tk-table tbody{counter-reset:tkr}
-#a4-page .tk-table tbody tr{counter-increment:tkr}
-#a4-page .tk-table tbody tr td{background-color:#fff!important;padding:9px 6px;cursor:pointer;border:1px solid #64748b;border-bottom:2px solid #334155}
-#a4-page .tk-table tbody tr:nth-child(even) td{background-color:#dbe8fb!important}
-#a4-page .tk-table tbody tr td.r{font-size:12.5px}
-#a4-page .tk-table tbody tr td:first-child{position:relative;padding-left:24px}
-#a4-page .tk-table tbody tr td:first-child::before{content:counter(tkr);position:absolute;left:5px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:800;color:#64748b}
-/* vạch màu bên trái theo loại dòng: nhập kho xanh · tủ trực cam · phòng mổ tím · tồn đầu xám */
-#a4-page .tk-table tbody tr.tk-row-nhap td:first-child{box-shadow:inset 7px 0 0 #16a34a}
-#a4-page .tk-table tbody tr.tk-row-tra td:first-child{box-shadow:inset 7px 0 0 #f59e0b}
-#a4-page .tk-table tbody tr.tk-row-phongmo td:first-child{box-shadow:inset 7px 0 0 #8b5cf6}
-#a4-page .tk-table tbody tr.tk-row-kk td:first-child{box-shadow:inset 7px 0 0 #94a3b8}
-@media (hover:hover){#a4-page .tk-table tbody tr:hover td{background-color:#fff1b8!important}}
-#a4-page .tk-table tbody tr.tk-sel td{background-color:#ffd24d!important;color:#000;font-weight:800;border-top:2px solid #b45309;border-bottom:2px solid #b45309}
-#a4-page .tk-table tbody tr.tk-sel td:first-child{box-shadow:inset 7px 0 0 #b45309}
-#a4-page .tk-table tbody tr.tk-sel td:first-child::before{content:"▶";color:#b45309;font-size:10px}
+/* ── Thẻ kho: xem trước dạng bảng hiện đại (như bảng danh mục thuốc) — CHỈ trên màn hình; in PDF / Excel dùng mẫu riêng nên không đổi ── */
+#tk-preview-area .prev-wrap{background:transparent;border:0;padding:0}
+#tk-preview-area .prev-scroll{max-height:none;overflow:visible}
+#tk-preview-area .a4-scaler{transform:none!important;display:block;min-width:0;width:100%}
+#tk-preview-area #a4-page{width:100%;padding:0;background:transparent;box-shadow:none;border-radius:0;min-height:0;font-family:'Be Vietnam Pro',var(--f);color:#0f1b4d}
+.tkv{background:#fff;border:1px solid #dfe6f7;border-radius:18px;box-shadow:0 10px 30px rgba(30,63,156,.13);overflow:hidden}
+.tkv-scroll{max-height:min(74vh,680px);overflow:auto;-webkit-overflow-scrolling:touch}
+.tkv-table{width:100%;min-width:600px;border-collapse:separate;border-spacing:0;font-size:14px}
+.tkv-table thead th{position:sticky;top:0;z-index:3;background:linear-gradient(90deg,#2f6bf0,#1d3f9c);color:#fff;font-weight:700;font-size:14px;text-align:left;padding:14px 12px;white-space:nowrap;letter-spacing:.1px}
+.tkv-table thead th.c-n{text-align:right}
+.tkv-table tbody td{background:#fff;padding:13px 12px;border-bottom:2px solid #e8ecf7;border-right:1px solid #eef1fa;vertical-align:middle;font-weight:500;cursor:pointer}
+.tkv-table tbody tr:nth-child(even) td{background:#f4f6fd}
+.tkv-table td.c-date{position:sticky;left:0;z-index:1;white-space:nowrap;font-weight:700;color:#1a2c78;min-width:128px}
+.tkv-table thead th.c-date{left:0;z-index:4}
+.tkv-table .tkn{display:inline-block;min-width:22px;margin-right:6px;padding:1px 5px;border-radius:99px;background:#e6ebf8;color:#6b7aa8;font-size:10.5px;font-weight:700;text-align:center}
+.tkv-table td.c-nd{min-width:190px;font-weight:600;color:#1a2c78}
+.tkv-table tr.tkr-kk td.c-nd{font-style:italic;font-weight:500;color:#6b7aa8}
+.tkv-table td.c-n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:800;font-size:15px}
+.tkv-table td.in{color:#16813f}.tkv-table td.out{color:#c2410c}.tkv-table td.bal{color:#1a2c78}
+.tkv-table td.bal.neg{color:#b91c1c}
+.tkv-table td.c-gc{color:#6b7aa8;font-size:12.5px;min-width:110px}
+.tkp{display:inline-flex;align-items:center;margin-right:8px;padding:2px 10px;border-radius:99px;border:1.5px solid;font-size:11.5px;font-weight:800;letter-spacing:.2px;white-space:nowrap;vertical-align:1px}
+.tkp-nhap{background:#e7f8ee;border-color:#8fd6ae;color:#17613a}
+.tkp-tra{background:#fff4df;border-color:#f2c47a;color:#8a5a07}
+.tkp-pm{background:#f0eafe;border-color:#c3adf3;color:#5b2ea6}
+.tkp-kk{background:#eef1f6;border-color:#c8cfdc;color:#475569}
+@media (hover:hover){.tkv-table tbody tr:hover td{background:#eaf1ff}}
+.tkv-table tbody tr.tk-sel td{background:#fff3bf!important;border-bottom-color:#f59e0b;box-shadow:inset 0 2px 0 #f59e0b}
+.tkv-table tbody tr.tk-sel td.c-date{box-shadow:inset 6px 0 0 #f59e0b,inset 0 2px 0 #f59e0b}
+.tkv-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#f7f8fd;border-top:1px solid #dfe6f7;font-size:13px;color:#4b5a8a}
+.tkv-foot b{color:#1a2c78;font-size:14px}
 
 #app-tt20 .tt20-card{background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:18px;box-shadow:0 2px 8px rgba(13,27,64,.05)}
 #app-tt20 h1{color:var(--t1);font-size:1.1rem;margin-bottom:6px;font-family:var(--f);font-weight:800}
@@ -2305,7 +2311,7 @@ html:not([data-skin]) #home .hm-g .hm-t .hm-b.w{background:rgba(255,255,255,.34)
       </div>
 
       <div class="prev-wrap">
-        <div class="prev-hdr">Xem trước thẻ kho <small style="font-weight:600;opacity:.8;margin-left:6px">· chạm vào dòng để đánh dấu (↑ ↓ chuyển dòng) · vạch màu: <span style="color:#16a34a">■</span> nhập kho <span style="color:#f59e0b">■</span> tủ trực <span style="color:#8b5cf6">■</span> phòng mổ</small></div>
+        <div class="prev-hdr">Xem trước thẻ kho <small style="font-weight:600;opacity:.8;margin-left:6px">· chạm vào dòng để đánh dấu (↑ ↓ chuyển dòng)</small></div>
         <div class="prev-scroll" id="prev-scroll">
           <div class="a4-scaler" id="a4-scaler">
             <div class="a4-page" id="a4-page">
@@ -5815,39 +5821,23 @@ function renderA4(key){
   const ledger=d.ledger||[];
   const page=document.getElementById('a4-page');
   if(ledger.length===0){page.innerHTML='<div class="a4-empty"><div class="a4-empty-icon">📭</div><div>Không có dữ liệu</div></div>';return;}
-
-  let html=`
-    <div class="tk-title">THẺ KHO THUỐC GÂY NGHIỆN – HƯỚNG THẦN – TIỀN CHẤT</div>
-    <div class="tk-drug">Tên thuốc: <span>${d.name}</span> &nbsp; Mã hàng: <span>${d.ma||key}</span></div>
-    <div class="tk-hamluong">Hàm lượng: ${d.hl} &nbsp;&nbsp; Đơn vị tính: Vỏ/Ống/Viên</div>
-    <table class="tk-table">
-      <thead><tr>
-        <th style="width:10%">Ngày tháng năm</th>
-        <th style="width:32%">Nội dung</th>
-        <th style="width:12%">Nhập</th>
-        <th style="width:12%">Xuất</th>
-        <th style="width:12%">Tồn</th>
-        <th style="width:22%">Ghi chú</th>
-      </tr></thead><tbody>`;
-
-  ledger.forEach(row=>{
-    let cls='';
-    if(row.type==='kk') cls='tk-row-kk';
-    else if(row.type==='nhapkho') cls='tk-row-nhap';
-    else if(row.type==='tutruc') cls='tk-row-tra';
-    else if(row.type==='phongmo') cls='tk-row-phongmo';
-    else if(row.type==='phongmo_nhap') cls='tk-row-phongmo';
-    html+=`<tr class="${cls}">
-      <td class="ctr">${tk_isoToDisplay(row.date)}</td>
-      <td class="${row.type==='kk'?'kk':''}">${row.noidung}</td>
-      <td class="r">${row.nhap>0?fmtQty(row.nhap):''}</td>
-      <td class="r">${row.xuat>0?fmtQty(row.xuat):''}</td>
-      <td class="r" style="font-weight:700">${fmtQtyAlways(row.ton)}</td>
-      <td style="font-size:11px;color:#555">${row.ghichu||''}</td>
+  const PILL={nhapkho:['nhap','Nhập kho'],tutruc:['tra','Tủ trực'],phongmo:['pm','Phòng mổ'],phongmo_nhap:['pm','Phòng mổ'],kk:['kk','Tồn đầu']};
+  let html='<div class="tkv"><div class="tkv-scroll"><table class="tkv-table"><thead><tr>'+
+    '<th class="c-date">Ngày</th><th class="c-nd">Nội dung</th><th class="c-n">Nhập</th><th class="c-n">Xuất</th><th class="c-n">Tồn</th><th class="c-gc">Ghi chú</th>'+
+    '</tr></thead><tbody>';
+  ledger.forEach((row,i)=>{
+    const p=PILL[row.type];
+    html+=`<tr class="tkr-${p?p[0]:'x'}">
+      <td class="c-date"><span class="tkn">${i+1}</span>${tk_isoToDisplay(row.date)}</td>
+      <td class="c-nd">${p?`<span class="tkp tkp-${p[0]}">${p[1]}</span>`:''}${row.noidung}</td>
+      <td class="c-n in">${row.nhap>0?fmtQty(row.nhap):''}</td>
+      <td class="c-n out">${row.xuat>0?fmtQty(row.xuat):''}</td>
+      <td class="c-n bal${row.ton<0?' neg':''}">${fmtQtyAlways(row.ton)}</td>
+      <td class="c-gc">${row.ghichu||''}</td>
     </tr>`;
   });
-
-  html+='</tbody></table>';
+  const last=ledger[ledger.length-1];
+  html+='</tbody></table></div><div class="tkv-foot"><span>'+ledger.length+' dòng</span><span>Tồn cuối: <b>'+fmtQtyAlways(last.ton)+'</b></span></div></div>';
   page.innerHTML=html;
   setTimeout(scaleA4,30);
 }
@@ -8908,11 +8898,11 @@ window.bcxnt_excel = async function () {
 /* Thẻ kho (xem trước): chạm / bấm vào một dòng để tô nổi bật, bấm lại để bỏ; phím ↑ ↓ chuyển dòng đang đánh dấu */
 (function () {
   const pg = document.getElementById('a4-page'); if (!pg) return;
-  const rows = () => Array.from(pg.querySelectorAll('.tk-table tbody tr'));
+  const rows = () => Array.from(pg.querySelectorAll('.tkv-table tbody tr'));
   const mark = tr => { pg.querySelectorAll('tr.tk-sel').forEach(r => r.classList.remove('tk-sel')); if (tr) tr.classList.add('tk-sel'); };
   pg.addEventListener('click', e => {
     if (window.getSelection && String(window.getSelection()).length > 0) return;   /* đang bôi đen chữ để sao chép → không đổi dòng */
-    const tr = e.target.closest && e.target.closest('.tk-table tbody tr'); if (!tr) return;
+    const tr = e.target.closest && e.target.closest('.tkv-table tbody tr'); if (!tr) return;
     mark(tr.classList.contains('tk-sel') ? null : tr);
   });
   document.addEventListener('keydown', e => {
