@@ -540,31 +540,49 @@ table.prev-tbl tr:last-child td,#preview-table tr:last-child td { border-bottom:
 #tk-preview-area .a4-scaler{transform:none!important;display:block;min-width:0;width:100%}
 #tk-preview-area #a4-page{width:100%;padding:0;background:transparent;box-shadow:none;border-radius:0;min-height:0;font-family:'Be Vietnam Pro',var(--f);color:#0f1b4d}
 .tkv{background:#fff;border:1px solid #dfe6f7;border-radius:18px;box-shadow:0 10px 30px rgba(30,63,156,.13);overflow:hidden}
-.tkv-scroll{max-height:min(74vh,680px);overflow:auto;-webkit-overflow-scrolling:touch}
-.tkv-table{width:100%;min-width:600px;border-collapse:separate;border-spacing:0;font-size:14px}
-.tkv-table thead th{position:sticky;top:0;z-index:3;background:linear-gradient(90deg,#2f6bf0,#1d3f9c);color:#fff;font-weight:700;font-size:14px;text-align:left;padding:14px 12px;white-space:nowrap;letter-spacing:.1px}
+.tkv-scroll{max-height:min(74vh,680px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+/* Điện thoại (vd. iPhone 15 Pro Max): 5 cột chia theo %, chữ nhỏ gọn, Ghi chú nằm dưới Nội dung → không phải kéo ngang */
+.tkv-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.tkv-table col.k-date{width:25%}.tkv-table col.k-nd{width:27%}.tkv-table col.k-n1,.tkv-table col.k-n2{width:14%}.tkv-table col.k-n3{width:20%}.tkv-table col.k-gc{display:none}
+.tkv-table .c-gc{display:none}
+.tkv-table thead th{position:sticky;top:0;z-index:3;background:linear-gradient(90deg,#2f6bf0,#1d3f9c);color:#fff;font-weight:700;font-size:12px;text-align:left;padding:10px 6px;white-space:nowrap}
 .tkv-table thead th.c-n{text-align:right}
-.tkv-table tbody td{background:#fff;padding:13px 12px;border-bottom:2px solid #e8ecf7;border-right:1px solid #eef1fa;vertical-align:middle;font-weight:500;cursor:pointer}
+.tkv-table tbody td{background:#fff;padding:8px 6px;border-bottom:2px solid #e8ecf7;border-right:1px solid #eef1fa;vertical-align:middle;font-weight:500;cursor:pointer;overflow-wrap:anywhere}
 .tkv-table tbody tr:nth-child(even) td{background:#f4f6fd}
-.tkv-table td.c-date{position:sticky;left:0;z-index:1;white-space:nowrap;font-weight:700;color:#1a2c78;min-width:128px}
-.tkv-table thead th.c-date{left:0;z-index:4}
-.tkv-table .tkn{display:inline-block;min-width:22px;margin-right:6px;padding:1px 5px;border-radius:99px;background:#e6ebf8;color:#6b7aa8;font-size:10.5px;font-weight:700;text-align:center}
-.tkv-table td.c-nd{min-width:190px;font-weight:600;color:#1a2c78}
+.tkv-table td.c-date{position:relative;padding-left:15px;white-space:nowrap;font-size:12px;font-weight:700;color:#1a2c78}
+.tkv-table .tkn{position:absolute;left:3px;top:3px;font-size:8px;font-weight:800;color:#94a0c4;line-height:1}
+.tkv-table td.c-nd{font-size:12px;font-weight:600;color:#1a2c78;line-height:1.3}
 .tkv-table tr.tkr-kk td.c-nd{font-style:italic;font-weight:500;color:#6b7aa8}
-.tkv-table td.c-n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:800;font-size:15px}
+.tkv-table td.c-n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:800;font-size:13px;padding:8px 5px}
 .tkv-table td.in{color:#16813f}.tkv-table td.out{color:#c2410c}.tkv-table td.bal{color:#1a2c78}
 .tkv-table td.bal.neg{color:#b91c1c}
-.tkv-table td.c-gc{color:#6b7aa8;font-size:12.5px;min-width:110px}
-.tkp{display:inline-flex;align-items:center;margin-right:8px;padding:2px 10px;border-radius:99px;border:1.5px solid;font-size:11.5px;font-weight:800;letter-spacing:.2px;white-space:nowrap;vertical-align:1px}
+.tkgc{display:block;margin-top:2px;font-size:10.5px;font-weight:500;color:#6b7aa8}
+.tkp{display:flex;width:fit-content;margin:0 0 3px;padding:1px 7px;border-radius:99px;border:1.5px solid;font-size:9.5px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
 .tkp-nhap{background:#e7f8ee;border-color:#8fd6ae;color:#17613a}
 .tkp-tra{background:#fff4df;border-color:#f2c47a;color:#8a5a07}
 .tkp-pm{background:#f0eafe;border-color:#c3adf3;color:#5b2ea6}
 .tkp-kk{background:#eef1f6;border-color:#c8cfdc;color:#475569}
 @media (hover:hover){.tkv-table tbody tr:hover td{background:#eaf1ff}}
 .tkv-table tbody tr.tk-sel td{background:#fff3bf!important;border-bottom-color:#f59e0b;box-shadow:inset 0 2px 0 #f59e0b}
-.tkv-table tbody tr.tk-sel td.c-date{box-shadow:inset 6px 0 0 #f59e0b,inset 0 2px 0 #f59e0b}
-.tkv-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:#f7f8fd;border-top:1px solid #dfe6f7;font-size:13px;color:#4b5a8a}
-.tkv-foot b{color:#1a2c78;font-size:14px}
+.tkv-table tbody tr.tk-sel td.c-date{box-shadow:inset 5px 0 0 #f59e0b,inset 0 2px 0 #f59e0b}
+.tkv-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#f7f8fd;border-top:1px solid #dfe6f7;font-size:12px;color:#4b5a8a}
+.tkv-foot b{color:#1a2c78;font-size:13.5px}
+/* Máy tính / màn rộng: chữ lớn hơn, thêm cột Ghi chú riêng — vẫn vừa khung, không kéo ngang */
+@media (min-width:700px){
+  .tkv-table{font-size:14px}
+  .tkv-table col.k-date{width:13%}.tkv-table col.k-nd{width:30%}.tkv-table col.k-n1,.tkv-table col.k-n2{width:10%}.tkv-table col.k-n3{width:11%}.tkv-table col.k-gc{display:table-column;width:26%}
+  .tkv-table .c-gc{display:table-cell}
+  .tkgc{display:none}
+  .tkv-table thead th{font-size:14px;padding:14px 12px}
+  .tkv-table tbody td{padding:12px 12px}
+  .tkv-table td.c-date{font-size:14px;padding-left:28px}
+  .tkv-table .tkn{left:8px;top:50%;transform:translateY(-50%);font-size:10.5px}
+  .tkv-table td.c-nd{font-size:14px}
+  .tkv-table td.c-n{font-size:15px;padding:12px}
+  .tkv-table td.c-gc{color:#6b7aa8;font-size:13px}
+  .tkp{display:inline-flex;margin:0 8px 0 0;padding:2px 10px;font-size:11.5px}
+  .tkv-foot{padding:12px 16px;font-size:13px}
+}
 
 #app-tt20 .tt20-card{background:var(--surface);border-radius:14px;border:1px solid var(--border);padding:18px;box-shadow:0 2px 8px rgba(13,27,64,.05)}
 #app-tt20 h1{color:var(--t1);font-size:1.1rem;margin-bottom:6px;font-family:var(--f);font-weight:800}
@@ -5822,14 +5840,14 @@ function renderA4(key){
   const page=document.getElementById('a4-page');
   if(ledger.length===0){page.innerHTML='<div class="a4-empty"><div class="a4-empty-icon">📭</div><div>Không có dữ liệu</div></div>';return;}
   const PILL={nhapkho:['nhap','Nhập kho'],tutruc:['tra','Tủ trực'],phongmo:['pm','Phòng mổ'],phongmo_nhap:['pm','Phòng mổ'],kk:['kk','Tồn đầu']};
-  let html='<div class="tkv"><div class="tkv-scroll"><table class="tkv-table"><thead><tr>'+
+  let html='<div class="tkv"><div class="tkv-scroll"><table class="tkv-table"><colgroup><col class="k-date"><col class="k-nd"><col class="k-n1"><col class="k-n2"><col class="k-n3"><col class="k-gc"></colgroup><thead><tr>'+
     '<th class="c-date">Ngày</th><th class="c-nd">Nội dung</th><th class="c-n">Nhập</th><th class="c-n">Xuất</th><th class="c-n">Tồn</th><th class="c-gc">Ghi chú</th>'+
     '</tr></thead><tbody>';
   ledger.forEach((row,i)=>{
     const p=PILL[row.type];
     html+=`<tr class="tkr-${p?p[0]:'x'}">
       <td class="c-date"><span class="tkn">${i+1}</span>${tk_isoToDisplay(row.date)}</td>
-      <td class="c-nd">${p?`<span class="tkp tkp-${p[0]}">${p[1]}</span>`:''}${row.noidung}</td>
+      <td class="c-nd">${p?`<span class="tkp tkp-${p[0]}">${p[1]}</span>`:''}${row.noidung}${row.ghichu?`<span class="tkgc">${row.ghichu}</span>`:''}</td>
       <td class="c-n in">${row.nhap>0?fmtQty(row.nhap):''}</td>
       <td class="c-n out">${row.xuat>0?fmtQty(row.xuat):''}</td>
       <td class="c-n bal${row.ton<0?' neg':''}">${fmtQtyAlways(row.ton)}</td>
