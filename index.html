@@ -1510,6 +1510,65 @@ body,#home{background:linear-gradient(180deg,oklch(.955 .03 var(--h)),oklch(.985
 }
 </style>
 <script>try{localStorage.removeItem('app_skin')}catch(e){}</script>
+<script>window.BBHV_DEFAULTS = {};</script>
+<script>
+/* ═══ Bảo toàn cài đặt: (1) mã cấu hình dán sẵn trong file, (2) bản sao trong IndexedDB tự khôi phục, (3) sao lưu/khôi phục bằng file ═══ */
+(function () {
+  var SKIP = /cache/i, KEYS = ['pb_cloud_url', 'sdb_url', 'ung_url', 'xnt_url', 'pheno_url', 'app-config'];
+  var D = window.BBHV_DEFAULTS || {};
+  try { for (var k in D) if (localStorage.getItem(k) === null) localStorage.setItem(k, D[k]); } catch (e) {}
+  function hasCfg() { try { return KEYS.some(function (k) { return localStorage.getItem(k) !== null; }); } catch (e) { return true; } }
+  function collect() { var o = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!SKIP.test(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; }
+  function idb() { return new Promise(function (res, rej) { try { var r = indexedDB.open('bbhv_cfg', 1); r.onupgradeneeded = function () { r.result.createObjectStore('s'); }; r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; } catch (e) { rej(e); } }); }
+  function idbGet() { return idb().then(function (d) { return new Promise(function (res) { var q = d.transaction('s').objectStore('s').get('snap'); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; }); }).catch(function () { return null; }); }
+  function idbSet(v) { return idb().then(function (d) { return new Promise(function (res) { var t = d.transaction('s', 'readwrite'); t.objectStore('s').put(v, 'snap'); t.oncomplete = function () { res(true); }; t.onerror = function () { res(false); }; }); }).catch(function () { return false; }); }
+  var last = '';
+  function snap() { if (!hasCfg()) return; var d = collect(), j = JSON.stringify(d); if (j === last) return; last = j; idbSet({ t: Date.now(), data: d }); }
+  window.bk_collect = collect;
+  /* tự khôi phục nếu trình duyệt đã xoá localStorage nhưng IndexedDB còn */
+  if (!hasCfg() && !sessionStorage.getItem('bk_rst')) {
+    idbGet().then(function (s) {
+      if (s && s.data) { try { for (var k in s.data) if (localStorage.getItem(k) === null) localStorage.setItem(k, s.data[k]); sessionStorage.setItem('bk_rst', '1'); location.reload(); } catch (e) {} }
+    });
+  }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  setTimeout(snap, 3000); setInterval(snap, 15000);
+  window.addEventListener('pagehide', snap); document.addEventListener('visibilitychange', function () { if (document.hidden) snap(); });
+
+  /* ── giao diện trong Cài đặt ── */
+  function msg(t, ok) { var m = document.getElementById('bk-msg'); if (m) { m.style.color = ok === false ? '#b91c1c' : '#15803d'; m.textContent = t; } }
+  window.bk_status = function () {
+    var m = document.getElementById('bk-state'); if (!m) return;
+    var n = Object.keys(collect()).length;
+    Promise.all([idbGet(), (navigator.storage && navigator.storage.persisted) ? navigator.storage.persisted() : Promise.resolve(null)]).then(function (r) {
+      var s = r[0], p = r[1];
+      m.innerHTML = '• ' + n + ' mục cài đặt đang lưu trong trình duyệt<br>• Bản sao dự phòng: ' + (s ? new Date(s.t).toLocaleString('vi-VN') : 'chưa có') + '<br>• Trình duyệt cam kết không tự xoá: ' + (p === null ? 'không rõ' : p ? 'có' : 'chưa (iPhone/Safari thường không cấp)');
+    });
+  };
+  window.bk_export = function () {
+    var o = { app: 'bbhv', v: 1, t: new Date().toISOString(), data: collect() };
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' }));
+    a.download = 'bbhv-caidat-' + o.t.slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    msg('✓ Đã tải file sao lưu. Hãy lưu vào iCloud/Zalo/email để dùng lại khi cần.');
+  };
+  window.bk_import = function (inp) {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try { var o = JSON.parse(r.result); if (!o || !o.data) throw 0; var n = 0; for (var k in o.data) { localStorage.setItem(k, o.data[k]); n++; } msg('✓ Đã khôi phục ' + n + ' mục. Đang tải lại…'); setTimeout(function () { location.reload(); }, 800); }
+      catch (e) { msg('File không đúng định dạng sao lưu.', false); }
+    };
+    r.readAsText(f); inp.value = '';
+  };
+  window.bk_copyDefaults = function () {
+    var txt = 'window.BBHV_DEFAULTS = ' + JSON.stringify(collect()) + ';';
+    var done = function () { msg('✓ Đã sao chép. Mở index.html, tìm dòng window.BBHV_DEFAULTS = {}; ở gần đầu file rồi thay nguyên dòng đó bằng đoạn vừa sao chép.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { prompt('Sao chép đoạn này:', txt); });
+    else prompt('Sao chép đoạn này:', txt);
+  };
+})();
+</script>
+
 <style id="skin-cards">
 /* ═══ Thẻ chức năng trang chủ kiểu “category card”: nền gradient rực, chữ trắng đậm, gạch ngắn dưới tiêu đề, biểu tượng lớn mờ bên phải, bóng màu (giao diện Cổ điển) ═══ */
 html:not([data-skin]) #home .hm-g .hm-t{position:relative;overflow:hidden!important;border:0!important;border-radius:22px!important;color:#fff;background:var(--cg,linear-gradient(135deg,#7a4dff,#8f78f5))!important;
@@ -2787,6 +2846,28 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
     </div>
   </div>
 
+  <!-- ═══ Sao lưu cài đặt ═══ -->
+  <div class="card" id="bk-card">
+    <div class="card-hdr">
+      <div class="ci ci-purple">🛡️</div>
+      <div>
+        <div class="c-title">Sao lưu cài đặt</div>
+        <div class="c-sub">URL Web App, mật khẩu, cơ số… không bị mất khi tải index mới</div>
+      </div>
+    </div>
+    <div class="card-p" style="display:flex;flex-direction:column;gap:10px">
+      <div id="bk-state" style="font-size:12.5px;color:var(--t2);line-height:1.7"></div>
+      <div class="flex-row">
+        <button class="btn btn-primary" style="flex:1" onclick="bk_export()">⬇ Tải file sao lưu</button>
+        <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('bk-file').click()">⬆ Khôi phục từ file</button>
+      </div>
+      <input type="file" id="bk-file" accept=".json,application/json" style="display:none" onchange="bk_import(this)">
+      <button class="btn btn-ghost" onclick="bk_copyDefaults()">📋 Sao chép mã cấu hình để dán vào index.html</button>
+      <div style="font-size:11.5px;color:var(--t2);line-height:1.6">Máy tự giữ thêm một bản sao dự phòng và tự khôi phục nếu trình duyệt lỡ xoá. Mã cấu hình dán vào index.html thì luôn còn sau mỗi lần tải lên, nhưng chứa cả mật khẩu nên <b>chỉ dùng khi kho GitHub để Private</b>.</div>
+      <div id="bk-msg" style="font-size:12.5px;font-weight:600"></div>
+    </div>
+  </div>
+
   <!-- ═══ SECTION 2: Danh sách thuốc chuẩn ═══ -->
   <div class="card">
     <div class="card-hdr">
@@ -3609,6 +3690,7 @@ function switchApp(n) {
   // Settings: populate on open
   if(n === 4 && typeof populateSettingsUI === 'function') populateSettingsUI();
   if(n === 4 && typeof pheno_fillSet === 'function') pheno_fillSet();
+  if(n === 4 && typeof bk_status === 'function') bk_status();
   if(window.PB) PB.onApp(n);
   window.scrollTo(0, 0);
 }
