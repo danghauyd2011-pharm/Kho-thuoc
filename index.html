@@ -7943,7 +7943,7 @@ const HOME = [
 ];
 function homeShow() {
   if (history.state && history.state.app) { history.back(); return; }
-  document.getElementById('home').classList.add('on'); document.body.classList.add('home-open'); home_render();
+  document.getElementById('home').classList.add('on'); document.body.classList.add('home-open'); home_render(); document.getElementById('home').scrollTop = 0;
 }
 function homeHide(push) {
   const h = document.getElementById('home'); if (!h.classList.contains('on')) return;
@@ -9384,8 +9384,8 @@ window.bcxnt_excel = async function () {
 </script>
 <style id="home-onescreen">
 /* ═══ Trang chủ gọn 1 màn hình (iPhone): lưới 3 cột, không cần cuộn ═══ */
-#home.on{overflow:hidden!important}
-#home .hm-wrap{height:100%;box-sizing:border-box;display:flex!important;flex-direction:column;gap:6px;max-width:640px;padding:8px 12px calc(84px + env(safe-area-inset-bottom,0px))!important}
+#home.on{overflow-y:auto!important}
+#home .hm-wrap{min-height:100%;box-sizing:border-box;display:flex!important;flex-direction:column;gap:6px;max-width:640px;padding:8px 12px calc(84px + env(safe-area-inset-bottom,0px))!important}
 #home .nx-row{margin:0!important;flex:none}
 #home .nx-hero{padding:10px 14px 9px!important;border-radius:18px!important}
 #home .nx-hero:before{display:none}
@@ -9398,16 +9398,17 @@ window.bcxnt_excel = async function () {
 #home #hm-st{margin-top:4px!important;font-size:10px!important;gap:4px!important}
 #home #hm-st *{font-size:10px!important;line-height:1.2!important}
 #home #hm-files{flex:none}
-#home #hm-grid{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:2px}
-#home .hm-sec{margin:6px 2px 3px!important;font-size:11px!important;flex:none}
+#home #hm-grid{flex:none;display:flex;flex-direction:column;justify-content:flex-start;gap:0}
+#home .hm-sec{margin:8px 2px 5px!important;font-size:11px!important;flex:none}
 #home .hm-sec:before{height:12px!important}
-html #home .hm-g{flex:1 1 0;min-height:0;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);gap:7px!important}
-html:not([data-skin]) #home .hm-g .hm-t,html #home .hm-g .hm-t{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:3px!important;padding:5px 4px!important;min-height:0!important;height:auto!important;max-height:84px;border-radius:16px!important}
+html #home .hm-g{flex:none;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:clamp(48px,calc((100dvh - 440px) / 5),64px);gap:7px!important}
+html:not([data-skin]) #home .hm-g .hm-t,html #home .hm-g .hm-t{display:grid!important;place-items:center!important;align-content:center!important;text-align:center!important;padding:4px 6px!important;min-height:0!important;height:auto!important;max-height:none!important;border-radius:16px!important}
 html:not([data-skin]) #home .hm-g .hm-t .hm-i,html #home .hm-g .hm-t .hm-i{display:none!important}
-html:not([data-skin]) #home .hm-g .hm-t .hm-x,html #home .hm-g .hm-t .hm-x{align-items:center!important;text-align:center!important;max-width:100%!important;gap:0!important}
+html:not([data-skin]) #home .hm-g .hm-t .hm-x,html #home .hm-g .hm-t .hm-x{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;text-align:center!important;width:100%!important;max-width:100%!important;gap:2px!important;margin:0!important}
 html:not([data-skin]) #home .hm-g .hm-t .hm-x:after{display:none!important}
-html:not([data-skin]) #home .hm-g .hm-t .hm-n,html #home .hm-g .hm-t .hm-n{font-size:13px!important;line-height:1.2!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html:not([data-skin]) #home .hm-g .hm-t .hm-n,html #home .hm-g .hm-t .hm-n{font-size:13px!important;line-height:1.2!important;display:-webkit-box!important;width:100%!important;text-align:center!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html:not([data-skin]) #home .hm-g .hm-t .hm-b{font-size:9.5px!important;padding:0 6px!important;margin-top:2px!important}
+html #home .hm-g .hm-t,html #home .hm-g .hm-t *{text-align:center!important}
 @media(min-width:900px){#home .hm-wrap{max-width:760px}}
 </style>
 </body>
