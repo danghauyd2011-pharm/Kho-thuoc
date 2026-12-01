@@ -1531,6 +1531,39 @@ html:not([data-skin]) #home .hm-g .hm-t .hm-x:after{content:"";display:block;wid
 html:not([data-skin]) #home .hm-g .hm-t .hm-b{background:rgba(255,255,255,.26)!important;color:#fff!important;border:1px solid rgba(255,255,255,.5);margin-top:4px}
 html:not([data-skin]) #home .hm-g .hm-t .hm-b.w{background:rgba(255,255,255,.34)!important}
 </style>
+<style id="pheno-css">
+#tab-pheno .ph-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+#tab-pheno .ph-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--t2)}
+.ph-hero{display:flex;flex-wrap:wrap;gap:10px}
+.ph-kpi{flex:1;min-width:140px;border-radius:16px;padding:12px 14px;color:#fff;background:linear-gradient(135deg,#7a4dff,#9a85f7);box-shadow:0 10px 20px -8px rgba(122,77,255,.5)}
+.ph-kpi.b{background:linear-gradient(135deg,#1e8fff,#14b8f7);box-shadow:0 10px 20px -8px rgba(30,143,255,.5)}
+.ph-kpi.g{background:linear-gradient(135deg,#2ed06a,#52e1a3);box-shadow:0 10px 20px -8px rgba(46,208,106,.5)}
+.ph-kpi small{display:block;font-size:11px;font-weight:700;opacity:.9}
+.ph-kpi b{display:block;font-size:26px;line-height:1.15;font-weight:900;margin-top:2px}
+.ph-kpi span{font-size:11.5px;opacity:.92}
+.ph-warn{border-radius:12px;padding:9px 12px;background:#fff4df;border:1px solid #f2c47a;color:#8a5a07;font-size:12.5px;font-weight:600}
+.phv{border:1px solid #dfe6f7;border-radius:16px;overflow:hidden;background:#fff}
+.phv-scroll{max-height:min(70vh,640px);overflow-y:auto;overflow-x:hidden}
+.phv-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:11.5px}
+.phv-table thead th{position:sticky;top:0;z-index:2;background:linear-gradient(90deg,#2f6bf0,#1d3f9c);color:#fff;font-weight:700;font-size:11px;text-align:left;padding:9px 4px}
+.phv-table thead th.n,.phv-table td.n{text-align:right}
+.phv-table td{background:#fff;padding:7px 4px;border-bottom:2px solid #e8ecf7;border-right:1px solid #eef1fa;overflow-wrap:anywhere;vertical-align:middle;font-weight:500}
+.phv-table tbody tr:nth-child(even) td{background:#f4f6fd}
+.phv-table td.n{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.phv-table td .so{display:block;font-size:10.5px;font-weight:600;color:#6b7aa8}
+.phv-table td .kh{font-weight:700;color:#1a2c78}
+.phv-table td.x{color:#c2410c}.phv-table td.t{color:#16813f}.phv-table td.b{color:#1a2c78}
+.phv-table tr.ph-t td{background:#dff5e8}
+.phv-table tr.ph-r td{background:#ece4fd}
+.phv-table tr.ph-r td:first-child{box-shadow:inset 5px 0 0 #8b5cf6}
+.phv-table tr.ph-t td:first-child{box-shadow:inset 5px 0 0 #22c55e}
+.phv-table tr.ph-m td{background:#e9edf4;font-style:italic;color:#6b7aa8}
+.phv-foot{padding:9px 12px;background:#f7f8fd;border-top:1px solid #dfe6f7;font-size:12px;color:#4b5a8a;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px}
+.phv-foot b{color:#1a2c78}
+@media (min-width:700px){.phv-table{font-size:13.5px}.phv-table thead th{font-size:13px;padding:12px 10px}.phv-table td{padding:10px}.phv-table td .so{font-size:12px}}
+.phv-table.nt col:nth-child(1){width:15%}.phv-table.nt col:nth-child(2){width:27%}.phv-table.nt col:nth-child(3){width:9%}.phv-table.nt col:nth-child(4){width:9%}.phv-table.nt col:nth-child(5){width:14%}.phv-table.nt col:nth-child(6){width:13%}.phv-table.nt col:nth-child(7){width:13%}
+.phv-table.lg col:nth-child(1){width:16%}.phv-table.lg col:nth-child(2){width:36%}.phv-table.lg col:nth-child(3){width:14%}.phv-table.lg col:nth-child(4){width:14%}.phv-table.lg col:nth-child(5){width:20%}
+</style>
 </head>
 <body>
 <div id="zoom-root">
@@ -1569,6 +1602,9 @@ html:not([data-skin]) #home .hm-g .hm-t .hm-b.w{background:rgba(255,255,255,.34)
       </button>
       <button class="dnav-btn" id="sb-seduxen" onclick="switchTab('tab-seduxen');closeDrawer()">
         <span class="db-icon">🔢</span> Đếm Vỏ Seduxen
+      </button>
+      <button class="dnav-btn" id="sb-pheno" onclick="switchTab('tab-pheno');closeDrawer()">
+        <span class="db-icon">💊</span> Cơ số Phenobarbital
       </button>
       <button class="dnav-btn" id="sb-sedbb" onclick="switchTab('tab-sedbb');closeDrawer()">
         <span class="db-icon">✅</span> Nộp BB Seduxen
@@ -1689,6 +1725,10 @@ html:not([data-skin]) #home .hm-g .hm-t .hm-b.w{background:rgba(255,255,255,.34)
     <button class="inner-tab tab3" id="nav-seduxen" onclick="switchTab('tab-seduxen')">
       <div class="it-icon">🔢</div>
       <div class="it-label">Vỏ Seduxen</div>
+    </button>
+    <button class="inner-tab tab3" id="nav-pheno" onclick="switchTab('tab-pheno')">
+      <div class="it-icon">💊</div>
+      <div class="it-label">Phenobarbital</div>
     </button>
     <button class="inner-tab tab3" id="nav-sedbb" onclick="switchTab('tab-sedbb')">
       <div class="it-icon">✅</div>
@@ -2052,6 +2092,56 @@ html:not([data-skin]) #home .hm-g .hm-t .hm-b.w{background:rgba(255,255,255,.34)
     </div>
 
   </div><!-- /tab-seduxen -->
+
+  <!-- ════ TAB: CƠ SỐ PHENOBARBITAL (lọ cho Nội thần kinh mượn · lưu Google Sheet) ════ -->
+  <div id="tab-pheno" class="screen">
+    <div class="card">
+      <div class="card-hdr"><div class="c-title">💊 Cơ số Phenobarbital — Nội thần kinh</div></div>
+      <div class="card-p" style="display:flex;flex-direction:column;gap:12px">
+        <div id="ph-sum"></div>
+        <div class="flex-row">
+          <button class="btn btn-sm btn-primary" style="flex:1" onclick="pheno_process()">⚡ Cập nhật từ file đã nạp</button>
+          <button class="btn btn-sm btn-ghost" style="flex:1" onclick="pheno_sync()">☁️ Đồng bộ Sheet</button>
+          <button class="btn btn-sm btn-ghost" onclick="document.getElementById('ph-set').open=!document.getElementById('ph-set').open">⚙ Thiết lập</button>
+        </div>
+        <div id="ph-msg" style="font-size:12.5px;font-weight:600"></div>
+        <details id="ph-set" style="border:1px solid var(--border);border-radius:14px;padding:10px 12px;background:var(--s2)">
+          <summary style="cursor:pointer;font-weight:700;font-size:13px">Thiết lập &amp; kết nối Google Sheet</summary>
+          <div class="ph-grid">
+            <label>Từ khóa tên thuốc<input class="input" id="ph-kw" placeholder="phenobarbital"></label>
+            <label>Tên khoa (khớp một phần)<input class="input" id="ph-khoa" placeholder="nội thần kinh"></label>
+            <label>Cơ số / lọ (viên)<input class="input" id="ph-coso" type="number" min="1"></label>
+            <label>Ngày mốc bắt đầu theo dõi<input class="input" id="ph-mdate" type="date"></label>
+            <label>Lọ số (tại mốc)<input class="input" id="ph-mlo" type="number" min="1"></label>
+            <label>Tồn trong lọ lúc mốc (viên)<input class="input" id="ph-mton" type="number" min="0"></label>
+          </div>
+          <div style="font-size:11.5px;color:var(--t2);margin:6px 0 8px">Chỉ chứng từ từ ngày mốc trở đi được tính cho Nội thần kinh. Xuất = loại “Chuyển kho”, Trả = “Trả thuốc theo yêu cầu” (giống Đếm vỏ Seduxen).</div>
+          <div class="ph-grid">
+            <label>URL Web App (/exec)<input class="input" id="ph-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></label>
+            <label>Mật khẩu<input class="input" id="ph-tok" type="password" autocomplete="off"></label>
+          </div>
+          <div class="flex-row" style="margin-top:10px"><button class="btn btn-sm btn-primary" style="flex:1" onclick="pheno_saveSet()">Lưu thiết lập</button><button class="btn btn-sm btn-ghost" style="flex:1" onclick="pheno_test()">Kiểm tra kết nối</button></div>
+        </details>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><div class="c-title">Tồn hiện có tại khoa Nội thần kinh</div></div>
+      <div class="card-p" style="padding:10px"><div id="ph-nt"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><div class="c-title">Sổ Phenobarbital theo tháng (tính số)</div></div>
+      <div class="card-p" style="display:flex;flex-direction:column;gap:10px">
+        <div class="flex-row" style="align-items:flex-end">
+          <label style="flex:1;min-width:130px;font-size:12px;font-weight:700;color:var(--t2)">Tháng<select class="input" id="ph-month" onchange="pheno_setMonth(this.value)"></select></label>
+          <label style="flex:1;min-width:130px;font-size:12px;font-weight:700;color:var(--t2)">Tồn đầu kỳ (viên)<input class="input" id="ph-ton" type="number" onchange="pheno_setTon(this.value)" placeholder="nhập tồn đầu"></label>
+        </div>
+        <div id="ph-ton-hint" style="font-size:12px;color:var(--t2)"></div>
+        <div id="ph-led"></div>
+      </div>
+    </div>
+  </div><!-- /tab-pheno -->
 
   <!-- ════ SCREEN 4: NỘP BIÊN BẢN VỎ SEDUXEN (dashboard tương tác, lưu Google Sheet) ════ -->
   <div id="tab-sedbb" class="screen">
@@ -3572,11 +3662,12 @@ function switchTab(tabId) {
   const _navBtn = document.getElementById('nav-' + tabId.replace('tab-', '')); if(_navBtn) _navBtn.classList.add('active');
   // Update drawer sub-buttons
   document.querySelectorAll('#sb-bbhv-sub .dnav-btn').forEach(b => b.classList.remove('active'));
-  const sbId = tabId === 'tab-so-tra' ? 'sb-so-tra' : tabId === 'tab-seduxen' ? 'sb-seduxen' : tabId === 'tab-sedbb' ? 'sb-sedbb' : 'sb-bien-ban';
+  const sbId = tabId === 'tab-so-tra' ? 'sb-so-tra' : tabId === 'tab-seduxen' ? 'sb-seduxen' : tabId === 'tab-pheno' ? 'sb-pheno' : tabId === 'tab-sedbb' ? 'sb-sedbb' : 'sb-bien-ban';
   const sbBtn = document.getElementById(sbId); if(sbBtn) sbBtn.classList.add('active');
   if (tabId === 'tab-bien-ban') refreshBienBanTab();
   if (tabId === 'tab-seduxen' && typeof sed_onTabOpen === 'function') sed_onTabOpen();
   if (tabId === 'tab-sedbb' && typeof sdb_onOpen === 'function') sdb_onOpen();
+  if (tabId === 'tab-pheno' && typeof pheno_onOpen === 'function') pheno_onOpen();
 }
 
 // ═══════════════════════════════════════════════════════
@@ -7730,6 +7821,7 @@ const HOME = [
     { ic: '📋', t: 'Sổ Trả Vỏ', d: 'Lập sổ trả vỏ từ file xuất / nhập', go: () => { switchApp(1); switchTab('tab-so-tra'); } },
     { ic: '📄', t: 'Biên Bản', d: 'Biên bản hủy vỏ theo ngày', go: () => { switchApp(1); switchTab('tab-bien-ban'); } },
     { ic: '🔢', t: 'Đếm Vỏ Seduxen', d: 'Xuất – Trả – Vỏ theo khoa', go: () => { switchApp(1); switchTab('tab-seduxen'); } },
+    { ic: '💊', t: 'Cơ số Phenobarbital', d: 'Lọ 100 viên tại Nội thần kinh', go: () => { switchApp(1); switchTab('tab-pheno'); } },
     { ic: '✅', t: 'Nộp BB Seduxen', d: 'Checklist khoa đã nộp biên bản', live: 'nopbb', go: () => { switchApp(1); switchTab('tab-sedbb'); } } ] },
   { sec: 'Thẻ kho', bg: '#dbeafe', items: [
     { ic: '📁', t: 'Nhập dữ liệu kho', d: 'Nạp file xuất, nhập, tồn', go: () => { switchApp(2); goScreen('sc-data'); } },
@@ -7867,6 +7959,7 @@ function hm_processAll() {
     }
     if (has.bb) { processAll(); ok.push('Sổ trả vỏ'); }
     if (has.sed) { sed_processAll(); ok.push('Seduxen'); }
+    if ((has.tk || has.bb) && typeof pheno_process === 'function') { const r = pheno_process(true); if (r && r.ran) ok.push('Phenobarbital (' + r.nw + ' CT mới)'); }
   } catch (e) { errs.push(e.message); }
   /* đợi Thẻ kho dựng xong (có thể phải đọc Google Sheet) rồi mới báo */
   const t0 = Date.now(), done = () => {
@@ -8933,6 +9026,168 @@ window.bcxnt_excel = async function () {
     const r = rows(), i = r.indexOf(cur), n = r[i + (e.key === 'ArrowDown' ? 1 : -1)];
     if (!n) return; e.preventDefault(); mark(n); n.scrollIntoView({ block: 'nearest' });
   });
+})();
+</script>
+<script>
+/* ═══ Cơ số Phenobarbital: theo dõi lọ cho Nội thần kinh mượn — lưu cục bộ + Google Sheet (Phenobarbital_AppsScript.gs) ═══ */
+(function () {
+  const $ = id => document.getElementById(id);
+  const E = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const DEF = { kw: 'phenobarbital', khoa: 'nội thần kinh', coSo: 100, moc: { date: '', lo: 1, ton: 100 }, tonDau: {}, _t: 0 };
+  let CF = Object.assign({}, DEF, LS.get('pheno_cfg', {})); CF.moc = Object.assign({}, DEF.moc, CF.moc || {}); CF.tonDau = CF.tonDau || {};
+  let REG = LS.get('pheno_reg', []), MONTH = '', pulled = false;
+  const url = () => (localStorage.getItem('pheno_url') || '').trim(), tok = () => (localStorage.getItem('pheno_token') || '').trim();
+  const nf = x => Number(x || 0).toLocaleString('vi-VN');
+  const dmy = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(2, 4) : '';
+  const dmyFull = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+  const cmp = (a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.loai !== b.loai ? (a.loai === 'X' ? -1 : 1) : (a.so < b.so ? -1 : a.so > b.so ? 1 : 0);
+  const save = () => { LS.set('pheno_cfg', CF); LS.set('pheno_reg', REG); };
+  function msg(t, k) { const m = $('ph-msg'); if (!m) return; m.style.color = k === 'bad' ? '#b91c1c' : k === 'ok' ? '#15803d' : k === 'warn' ? '#b45309' : '#475569'; m.textContent = t || ''; }
+
+  async function api(action, extra) {
+    if (!url()) throw new Error('Chưa kết nối Google Sheet (mở ⚙ Thiết lập).');
+    let res, raw = '', d;
+    try { res = await fetch(url(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, token: tok() }, extra || {})) }); }
+    catch (e) { throw new Error('Không kết nối được. Kiểm tra URL Web App và quyền “Anyone”.'); }
+    try { raw = await res.text(); d = JSON.parse(raw); } catch (e) { throw new Error('Phản hồi không hợp lệ. Kiểm tra URL /exec và đã Deploy phiên bản mới.'); }
+    if (!d.ok) throw new Error(d.error || 'Script báo lỗi');
+    return d;
+  }
+
+  /* ── tính toán ── */
+  const isNT = v => (v.khoa || '').toLowerCase().includes((CF.khoa || 'nội thần kinh').toLowerCase().trim());
+  function compute() {   /* tồn hiện có tại Nội thần kinh: mỗi lần hết lọ → tự mở lọ mới */
+    const co = Number(CF.coSo) || 100, m = CF.moc;
+    let lo = Number(m.lo) || 1, rem = (m.ton === '' || m.ton == null) ? co : Number(m.ton);
+    let cum = (lo - 1) * co + (co - rem);
+    const start = { rem, lo, cum };
+    const list = REG.filter(v => isNT(v) && (!m.date || v.d >= m.date)).sort(cmp), rows = [];
+    list.forEach(v => {
+      let ref = false;
+      if (v.loai === 'X') { cum += v.sl; rem -= v.sl; while (rem <= 0) { rem += co; lo++; ref = true; } }
+      else rem += v.sl;
+      rows.push({ v, cum, rem, lo, ref });
+    });
+    return { rows, rem, lo, cum, start, co };
+  }
+  function ledger(mo) {   /* sổ kho tính số: Tồn cuối = Tồn đầu − Xuất + Trả (mọi khoa) */
+    const rows = REG.filter(v => v.d.slice(0, 7) === mo).sort(cmp);
+    const td = CF.tonDau[mo]; let ton = Number(td) || 0, X = 0, T = 0; const out = [];
+    rows.forEach(v => { if (v.loai === 'X') { ton -= v.sl; X += v.sl; } else { ton += v.sl; T += v.sl; } out.push({ v, ton }); });
+    return { rows: out, td, ton, X, T };
+  }
+  const prevM = mo => { let [y, m] = mo.split('-').map(Number); m--; if (!m) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
+
+  /* ── hiển thị ── */
+  function months() { const s = new Set(REG.map(v => v.d.slice(0, 7))); const now = new Date(); s.add(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')); return Array.from(s).sort(); }
+  function render() {
+    if (!$('ph-sum')) return;
+    const nt = compute(), mo = MONTH || (MONTH = months().slice(-1)[0]), lg = ledger(mo);
+    $('ph-kw').value = CF.kw; $('ph-khoa').value = CF.khoa; $('ph-coso').value = CF.coSo; $('ph-mdate').value = CF.moc.date || ''; $('ph-mlo').value = CF.moc.lo; $('ph-mton').value = CF.moc.ton;
+    if (document.activeElement !== $('ph-url')) { $('ph-url').value = url(); $('ph-tok').value = tok(); }
+    const lastNT = nt.rows.length ? nt.rows[nt.rows.length - 1].v.d : '';
+    $('ph-sum').innerHTML = (!CF.moc.date ? '<div class="ph-warn" style="margin-bottom:10px">⚠️ Chưa đặt <b>ngày mốc</b>: mọi chứng từ Nội thần kinh trong dữ liệu đều bị tính từ lọ 1. Mở ⚙ Thiết lập, nhập ngày bắt đầu lọ hiện tại và số viên còn lúc đó.</div>' : '') +
+      '<div class="ph-hero"><div class="ph-kpi"><small>CÒN TẠI NỘI THẦN KINH</small><b>' + nf(nt.rem) + ' viên</b><span>Lọ #' + nt.lo + ' · cơ số ' + nt.co + '</span></div>' +
+      '<div class="ph-kpi b"><small>XUẤT CỘNG DỒN (LỌ 1 → ' + nt.lo + ')</small><b>' + nf(nt.cum) + ' viên</b><span>' + (lastNT ? 'đến ' + dmyFull(lastNT) : 'chưa có chứng từ') + '</span></div>' +
+      '<div class="ph-kpi g"><small>TỒN CUỐI KHO ' + mo.slice(5) + '/' + mo.slice(0, 4) + ' (TÍNH SỐ)</small><b>' + (lg.td === undefined ? '—' : nf(lg.ton)) + '</b><span>' + (lg.td === undefined ? 'nhập tồn đầu kỳ để tính' : '= tồn đầu − xuất + trả') + '</span></div></div>';
+    /* bảng Nội thần kinh */
+    let h = '<div class="phv"><div class="phv-scroll"><table class="phv-table nt"><colgroup><col><col><col><col><col><col><col></colgroup><thead><tr><th>Ngày</th><th>Khoa · Số chứng từ</th><th>Loại</th><th class="n">SL</th><th class="n">Xuất cộng dồn</th><th class="n">Còn tại khoa</th><th class="n">Lọ</th></tr></thead><tbody>';
+    h += '<tr class="ph-m"><td>' + (CF.moc.date ? dmy(CF.moc.date) : '—') + '</td><td colspan="2">Mốc bắt đầu</td><td class="n"></td><td class="n">' + nf(nt.start.cum) + '</td><td class="n b">' + nf(nt.start.rem) + '</td><td class="n">#' + nt.start.lo + '</td></tr>';
+    nt.rows.forEach(r => {
+      const v = r.v, x = v.loai === 'X';
+      h += '<tr class="' + (r.ref ? 'ph-r' : x ? '' : 'ph-t') + '"><td>' + dmy(v.d) + '</td><td><span class="kh">' + E(v.khoa || 'Nội thần kinh') + '</span><span class="so">' + E(v.so || '(không có số CT)') + '</span></td><td class="' + (x ? 'x' : 't') + '">' + (x ? 'Xuất' : 'Trả') + '</td><td class="n ' + (x ? 'x' : 't') + '">' + (x ? '−' : '+') + nf(v.sl) + '</td><td class="n">' + nf(r.cum) + '</td><td class="n b">' + nf(r.rem) + '</td><td class="n">#' + r.lo + (r.ref ? ' 🔄' : '') + '</td></tr>';
+    });
+    h += '</tbody></table></div><div class="phv-foot"><span>' + nt.rows.length + ' chứng từ · <span style="color:#8b5cf6">■</span> mở lọ mới · <span style="color:#22c55e">■</span> trả</span><span>Còn tại khoa: <b>' + nf(nt.rem) + '</b> (lọ #' + nt.lo + ')</span></div></div>';
+    $('ph-nt').innerHTML = h;
+    /* sổ kho theo tháng */
+    const sel = $('ph-month'); sel.innerHTML = months().map(m => '<option value="' + m + '"' + (m === mo ? ' selected' : '') + '>Tháng ' + m.slice(5) + '/' + m.slice(0, 4) + '</option>').join('');
+    $('ph-ton').value = lg.td === undefined ? '' : lg.td;
+    const pm = prevM(mo), plg = CF.tonDau[pm] !== undefined ? ledger(pm) : null;
+    $('ph-ton-hint').innerHTML = lg.td === undefined ? '<span style="color:#b45309;font-weight:700">Chưa nhập tồn đầu kỳ.</span>' + (plg ? ' Gợi ý theo tồn cuối tháng trước: <b>' + nf(plg.ton) + '</b> <button class="btn btn-sm btn-ghost" onclick="pheno_setTon(' + plg.ton + ')">Dùng</button>' : '') : 'Tồn đầu kỳ đã lưu' + (url() ? ' (đồng bộ lên Sheet).' : '.');
+    let g = '<div class="phv"><div class="phv-scroll"><table class="phv-table lg"><colgroup><col><col><col><col><col></colgroup><thead><tr><th>Ngày</th><th>Khoa · Số chứng từ</th><th class="n">Xuất</th><th class="n">Trả</th><th class="n">Tồn</th></tr></thead><tbody>';
+    g += '<tr class="ph-m"><td></td><td colspan="3">Tồn đầu kỳ</td><td class="n b">' + nf(lg.td) + '</td></tr>';
+    lg.rows.forEach(r => { const v = r.v, x = v.loai === 'X'; g += '<tr class="' + (x ? '' : 'ph-t') + '"><td>' + dmy(v.d) + '</td><td><span class="kh">' + E(v.khoa || '') + '</span><span class="so">' + E(v.so || '') + '</span></td><td class="n x">' + (x ? nf(v.sl) : '') + '</td><td class="n t">' + (x ? '' : nf(v.sl)) + '</td><td class="n b">' + nf(r.ton) + '</td></tr>'; });
+    g += '</tbody></table></div><div class="phv-foot"><span>Xuất ' + nf(lg.X) + ' · Trả ' + nf(lg.T) + '</span><span>Tồn cuối kỳ = ' + nf(lg.td) + ' − ' + nf(lg.X) + ' + ' + nf(lg.T) + ' = <b>' + nf(lg.ton) + '</b></span></div></div>';
+    $('ph-led').innerHTML = g;
+  }
+
+  /* ── đọc file đã nạp: chỉ thêm chứng từ MỚI ── */
+  function parse() {
+    if (typeof xuatWB === 'undefined' || typeof nhapWB === 'undefined' || (!xuatWB && !nhapWB)) return null;
+    const kws = (CF.kw || 'phenobarbital').toLowerCase().split(/[,;|]/).map(x => x.trim()).filter(Boolean), map = new Map(); let noSo = 0;
+    const add = (recs, loai) => (recs || []).forEach(r => {
+      const t = (r.ten || '').toLowerCase(); if (!kws.some(k => t.includes(k))) return;
+      const so = (r.so || '').trim(); if (!so) noSo++;
+      const k = [so || ('~' + r.date + '~' + (r.khoa || '')), (r.ma || ''), loai, (r.lo || '')].join('|').toLowerCase();
+      const cur = map.get(k); if (cur) cur.sl += r.sl; else map.set(k, { k, d: r.date, so, ma: r.ma || '', ten: r.ten || '', lo: r.lo || '', loai, khoa: r.khoa || '', sl: r.sl });
+    });
+    if (xuatWB) add(tk_parseSheet(xuatWB, ['Chuyển kho']), 'X');
+    if (nhapWB) add(tk_parseSheet(nhapWB, ['Trả thuốc theo yêu cầu']), 'T');
+    return { items: Array.from(map.values()), noSo };
+  }
+  window.pheno_process = function (silent) {
+    const p = parse();
+    if (!p) { msg('Chưa nạp file Xuất kho và Nhập / Trả (dùng icon 📤 📥 ở trang chủ).', 'warn'); return { ran: false }; }
+    const idx = new Map(REG.map(v => [v.k, v])); let nw = 0, same = 0; const changed = [];
+    p.items.forEach(it => { const ex = idx.get(it.k); if (!ex) { REG.push(Object.assign({ at: new Date().toISOString() }, it)); nw++; } else if (ex.sl === it.sl) same++; else changed.push(it.so || it.k); });
+    save(); render();
+    msg('✓ ' + nw + ' chứng từ mới · ' + same + ' đã có từ trước' + (changed.length ? ' · ⚠️ ' + changed.length + ' chứng từ đổi số lượng (không tự sửa): ' + changed.slice(0, 3).join(', ') : '') + (p.noSo ? ' · ⚠️ ' + p.noSo + ' dòng không có số chứng từ' : ''), changed.length || p.noSo ? 'warn' : 'ok');
+    if (url()) pushAll().catch(e => msg(e.message, 'bad'));
+    return { ran: true, nw, same, changed: changed.length };
+  };
+
+  /* ── Google Sheet ── */
+  function viewRows() {
+    const nt = compute(), mo = MONTH, lg = ledger(mo);
+    return [
+      { name: 'NoiTK', title: 'Tồn hiện có tại ' + (CF.khoa || 'Nội thần kinh') + ' — cập nhật ' + new Date().toLocaleString('vi-VN') + ' — còn ' + nt.rem + ' viên (lọ #' + nt.lo + '), xuất cộng dồn ' + nt.cum,
+        header: ['Ngày', 'Khoa', 'Số chứng từ', 'Loại', 'SL', 'Xuất cộng dồn (lọ 1→n)', 'Còn tại khoa', 'Lọ', 'Ghi chú'],
+        rows: [[CF.moc.date, 'Mốc bắt đầu', '', '', '', nt.start.cum, nt.start.rem, '#' + nt.start.lo, '']].concat(nt.rows.map(r => [r.v.d, r.v.khoa, r.v.so, r.v.loai === 'X' ? 'Xuất' : 'Trả', r.v.loai === 'X' ? -r.v.sl : r.v.sl, r.cum, r.rem, '#' + r.lo, r.ref ? 'Mở lọ mới' : ''])) },
+      { name: 'SoKho_' + mo, title: 'Sổ Phenobarbital tháng ' + mo + ' (tính số): Tồn cuối = ' + (lg.td || 0) + ' − ' + lg.X + ' + ' + lg.T + ' = ' + lg.ton,
+        header: ['Ngày', 'Khoa', 'Số chứng từ', 'Xuất', 'Trả', 'Tồn'],
+        rows: [[mo + '-01', 'Tồn đầu kỳ', '', '', '', lg.td || 0]].concat(lg.rows.map(r => [r.v.d, r.v.khoa, r.v.so, r.v.loai === 'X' ? r.v.sl : '', r.v.loai === 'T' ? r.v.sl : '', r.ton])) }
+    ];
+  }
+  async function pushAll() {
+    CF._t = Date.now(); save();
+    await api('saveCfg', { cfg: CF });
+    const pend = REG.filter(v => !v.s);
+    if (pend.length) { const r = await api('append', { items: pend.map(v => ({ k: v.k, d: v.d, so: v.so, ma: v.ma, ten: v.ten, lo: v.lo, loai: v.loai, khoa: v.khoa, sl: v.sl })) }); pend.forEach(v => { v.s = 1; }); save(); }
+    await api('saveView', { views: viewRows() });
+    msg((($('ph-msg') || {}).textContent || '') + ' · ☁️ đã lưu lên Sheet', 'ok');
+  }
+  window.pheno_sync = async function () {
+    msg('Đang đồng bộ…');
+    try { await pull(); await pushAll(); render(); msg('☁️ Đã đồng bộ Google Sheet.', 'ok'); } catch (e) { msg(e.message, 'bad'); }
+  };
+  async function pull() {
+    const d = await api('getAll'); pulled = true;
+    if (d.cfg && (d.cfg._t || 0) > (CF._t || 0)) { CF = Object.assign({}, DEF, d.cfg); CF.moc = Object.assign({}, DEF.moc, CF.moc || {}); CF.tonDau = CF.tonDau || {}; }
+    const idx = new Map(REG.map(v => [v.k, v]));
+    (d.reg || []).forEach(v => { const ex = idx.get(v.k); if (!ex) { v.s = 1; REG.push(v); } else ex.s = 1; });
+    save();
+  }
+  window.pheno_test = async function () {
+    saveInputs(); msg('Đang kiểm tra…');
+    try { const d = await api('ping'); if (!(d.actions || []).includes('append')) throw new Error('URL này không phải script Phenobarbital.'); msg('Kết nối OK — ' + d.sheet + ', đã lưu ' + d.vouchers + ' chứng từ.', 'ok'); } catch (e) { msg(e.message, 'bad'); }
+  };
+
+  /* ── thiết lập / nhập tay ── */
+  function saveInputs() {
+    CF.kw = $('ph-kw').value.trim() || DEF.kw; CF.khoa = $('ph-khoa').value.trim() || DEF.khoa; CF.coSo = Number($('ph-coso').value) || 100;
+    CF.moc = { date: $('ph-mdate').value || '', lo: Number($('ph-mlo').value) || 1, ton: $('ph-mton').value === '' ? CF.coSo : Number($('ph-mton').value) };
+    localStorage.setItem('pheno_url', $('ph-url').value.trim()); localStorage.setItem('pheno_token', $('ph-tok').value.trim());
+    CF._t = Date.now(); save();
+  }
+  window.pheno_saveSet = function () { saveInputs(); render(); msg('Đã lưu thiết lập.', 'ok'); if (url()) pushAll().catch(e => msg(e.message, 'bad')); };
+  window.pheno_setMonth = function (m) { MONTH = m; render(); };
+  window.pheno_setTon = function (v) {
+    if (!MONTH) MONTH = months().slice(-1)[0];
+    if (v === '' || v == null) delete CF.tonDau[MONTH]; else CF.tonDau[MONTH] = Number(v);
+    CF._t = Date.now(); save(); render(); if (url()) pushAll().catch(e => msg(e.message, 'bad'));
+  };
+  window.pheno_onOpen = function () { render(); if (url() && !pulled) pull().then(render).catch(e => msg(e.message, 'bad')); };
 })();
 </script>
 </body>
