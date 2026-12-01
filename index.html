@@ -1532,8 +1532,8 @@ html:not([data-skin]) #home .hm-g .hm-t .hm-b{background:rgba(255,255,255,.26)!i
 html:not([data-skin]) #home .hm-g .hm-t .hm-b.w{background:rgba(255,255,255,.34)!important}
 </style>
 <style id="pheno-css">
-#tab-pheno .ph-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
-#tab-pheno .ph-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--t2)}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.ph-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--t2)}
 .ph-hero{display:flex;flex-wrap:wrap;gap:10px}
 .ph-kpi{flex:1;min-width:140px;border-radius:16px;padding:12px 14px;color:#fff;background:linear-gradient(135deg,#7a4dff,#9a85f7);box-shadow:0 10px 20px -8px rgba(122,77,255,.5)}
 .ph-kpi.b{background:linear-gradient(135deg,#1e8fff,#14b8f7);box-shadow:0 10px 20px -8px rgba(30,143,255,.5)}
@@ -1561,8 +1561,20 @@ html:not([data-skin]) #home .hm-g .hm-t .hm-b.w{background:rgba(255,255,255,.34)
 .phv-foot{padding:9px 12px;background:#f7f8fd;border-top:1px solid #dfe6f7;font-size:12px;color:#4b5a8a;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px}
 .phv-foot b{color:#1a2c78}
 @media (min-width:700px){.phv-table{font-size:13.5px}.phv-table thead th{font-size:13px;padding:12px 10px}.phv-table td{padding:10px}.phv-table td .so{font-size:12px}}
-.phv-table.nt col:nth-child(1){width:15%}.phv-table.nt col:nth-child(2){width:27%}.phv-table.nt col:nth-child(3){width:9%}.phv-table.nt col:nth-child(4){width:9%}.phv-table.nt col:nth-child(5){width:14%}.phv-table.nt col:nth-child(6){width:13%}.phv-table.nt col:nth-child(7){width:13%}
+.phv-table.nt col:nth-child(1){width:14%}.phv-table.nt col:nth-child(2){width:36%}.phv-table.nt col:nth-child(3){width:11%}.phv-table.nt col:nth-child(4){width:13%}.phv-table.nt col:nth-child(5){width:14%}.phv-table.nt col:nth-child(6){width:12%}
 .phv-table.lg col:nth-child(1){width:16%}.phv-table.lg col:nth-child(2){width:36%}.phv-table.lg col:nth-child(3){width:14%}.phv-table.lg col:nth-child(4){width:14%}.phv-table.lg col:nth-child(5){width:20%}
+/* ── Phenobarbital: gọn + full màn hình ── */
+body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:100%}
+#tab-pheno .phv-scroll{max-height:max(320px,calc(100vh - 250px))}
+#tab-pheno .phv-table{font-size:13.5px}
+#tab-pheno .phv-table thead th{font-size:13px;padding:11px 10px}
+#tab-pheno .phv-table td{padding:9px 10px}
+#tab-pheno .ph-kpi b{font-size:24px}
+@media(min-width:1100px){
+  #tab-pheno.active{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:14px}
+  #tab-pheno.active>.card:first-child{grid-column:1/-1}
+  #tab-pheno .phv-table{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -2093,45 +2105,29 @@ html:not([data-skin]) #home .hm-g .hm-t .hm-b.w{background:rgba(255,255,255,.34)
 
   </div><!-- /tab-seduxen -->
 
-  <!-- ════ TAB: CƠ SỐ PHENOBARBITAL (lọ cho Nội thần kinh mượn · lưu Google Sheet) ════ -->
+  <!-- ════ TAB: CƠ SỐ PHENOBARBITAL (lọ cho Nội thần kinh mượn · lưu Google Sheet) — thiết lập nằm ở ⚙️ Cài Đặt ════ -->
   <div id="tab-pheno" class="screen">
     <div class="card">
-      <div class="card-hdr"><div class="c-title">💊 Cơ số Phenobarbital — Nội thần kinh</div></div>
-      <div class="card-p" style="display:flex;flex-direction:column;gap:12px">
+      <div class="card-p" style="display:flex;flex-direction:column;gap:10px">
         <div id="ph-sum"></div>
         <div class="flex-row">
           <button class="btn btn-sm btn-primary" style="flex:1" onclick="pheno_process()">⚡ Cập nhật từ file đã nạp</button>
           <button class="btn btn-sm btn-ghost" style="flex:1" onclick="pheno_sync()">☁️ Đồng bộ Sheet</button>
-          <button class="btn btn-sm btn-ghost" onclick="document.getElementById('ph-set').open=!document.getElementById('ph-set').open">⚙ Thiết lập</button>
         </div>
         <div id="ph-msg" style="font-size:12.5px;font-weight:600"></div>
-        <details id="ph-set" style="border:1px solid var(--border);border-radius:14px;padding:10px 12px;background:var(--s2)">
-          <summary style="cursor:pointer;font-weight:700;font-size:13px">Thiết lập &amp; kết nối Google Sheet</summary>
-          <div class="ph-grid">
-            <label>Từ khóa tên thuốc<input class="input" id="ph-kw" placeholder="phenobarbital"></label>
-            <label>Tên khoa (khớp một phần)<input class="input" id="ph-khoa" placeholder="nội thần kinh"></label>
-            <label>Cơ số / lọ (viên)<input class="input" id="ph-coso" type="number" min="1"></label>
-            <label>Ngày mốc bắt đầu theo dõi<input class="input" id="ph-mdate" type="date"></label>
-            <label>Lọ số (tại mốc)<input class="input" id="ph-mlo" type="number" min="1"></label>
-            <label>Tồn trong lọ lúc mốc (viên)<input class="input" id="ph-mton" type="number" min="0"></label>
-          </div>
-          <div style="font-size:11.5px;color:var(--t2);margin:6px 0 8px">Chỉ chứng từ từ ngày mốc trở đi được tính cho Nội thần kinh. Xuất = loại “Chuyển kho”, Trả = “Trả thuốc theo yêu cầu” (giống Đếm vỏ Seduxen).</div>
-          <div class="ph-grid">
-            <label>URL Web App (/exec)<input class="input" id="ph-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></label>
-            <label>Mật khẩu<input class="input" id="ph-tok" type="password" autocomplete="off"></label>
-          </div>
-          <div class="flex-row" style="margin-top:10px"><button class="btn btn-sm btn-primary" style="flex:1" onclick="pheno_saveSet()">Lưu thiết lập</button><button class="btn btn-sm btn-ghost" style="flex:1" onclick="pheno_test()">Kiểm tra kết nối</button></div>
-        </details>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-hdr"><div class="c-title">Tồn hiện có tại khoa Nội thần kinh</div></div>
+      <div class="card-hdr" style="justify-content:space-between">
+        <div class="c-title">Tồn hiện có tại khoa Nội thần kinh</div>
+        <button class="btn btn-sm btn-primary" onclick="pheno_exportPng()">🖼 Xuất ảnh PNG</button>
+      </div>
       <div class="card-p" style="padding:10px"><div id="ph-nt"></div></div>
     </div>
 
     <div class="card">
-      <div class="card-hdr"><div class="c-title">Sổ Phenobarbital theo tháng (tính số)</div></div>
+      <div class="card-hdr"><div class="c-title">Sổ Phenobarbital theo tháng</div></div>
       <div class="card-p" style="display:flex;flex-direction:column;gap:10px">
         <div class="flex-row" style="align-items:flex-end">
           <label style="flex:1;min-width:130px;font-size:12px;font-weight:700;color:var(--t2)">Tháng<select class="input" id="ph-month" onchange="pheno_setMonth(this.value)"></select></label>
@@ -2760,6 +2756,34 @@ html:not([data-skin]) #home .hm-g .hm-t .hm-b.w{background:rgba(255,255,255,.34)
     <div style="padding:12px 14px;display:flex;flex-direction:column;gap:8px">
       <div id="ss-files" style="font-size:12.5px"></div>
       <button class="btn btn-ghost" onclick="fsClearAll()">Xóa file đã nhớ</button>
+    </div>
+  </div>
+
+  <!-- ═══ Cơ số Phenobarbital (chuyển từ tab Phenobarbital) ═══ -->
+  <div class="card" id="ph-settings-card">
+    <div class="card-hdr">
+      <div class="ci ci-purple">💊</div>
+      <div>
+        <div class="c-title">Cơ số Phenobarbital</div>
+        <div class="c-sub">Lọ cho Nội thần kinh mượn · kết nối Google Sheet</div>
+      </div>
+    </div>
+    <div class="card-p" style="display:flex;flex-direction:column;gap:10px">
+      <div class="ph-grid">
+        <label>Từ khóa tên thuốc<input class="input" id="ph-kw" placeholder="phenobarbital"></label>
+        <label>Tên khoa (khớp một phần)<input class="input" id="ph-khoa" placeholder="nội thần kinh"></label>
+        <label>Cơ số / lọ (viên)<input class="input" id="ph-coso" type="number" min="1"></label>
+        <label>Ngày mốc bắt đầu theo dõi<input class="input" id="ph-mdate" type="date"></label>
+        <label>Lọ số (tại mốc)<input class="input" id="ph-mlo" type="number" min="1"></label>
+        <label>Tồn trong lọ lúc mốc (viên)<input class="input" id="ph-mton" type="number" min="0"></label>
+      </div>
+      <div style="font-size:11.5px;color:var(--t2)">Chỉ chứng từ từ ngày mốc trở đi được tính cho Nội thần kinh. Xuất = loại “Chuyển kho”, Trả = “Trả thuốc theo yêu cầu” (giống Đếm vỏ Seduxen).</div>
+      <div class="ph-grid">
+        <label>URL Web App (/exec)<input class="input" id="ph-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></label>
+        <label>Mật khẩu<input class="input" id="ph-tok" type="password" autocomplete="off"></label>
+      </div>
+      <div class="flex-row"><button class="btn btn-primary" style="flex:1" onclick="pheno_saveSet()">Lưu thiết lập</button><button class="btn btn-ghost" style="flex:1" onclick="pheno_test()">Kiểm tra kết nối</button></div>
+      <div id="ph-set-msg" style="font-size:12.5px;font-weight:600"></div>
     </div>
   </div>
 
@@ -3584,6 +3608,7 @@ function switchApp(n) {
   if(innerNav) innerNav.style.display = n === 1 ? 'flex' : 'none';
   // Settings: populate on open
   if(n === 4 && typeof populateSettingsUI === 'function') populateSettingsUI();
+  if(n === 4 && typeof pheno_fillSet === 'function') pheno_fillSet();
   if(window.PB) PB.onApp(n);
   window.scrollTo(0, 0);
 }
@@ -7146,6 +7171,12 @@ function pagerHTML(total) {
   return '<span class="info">Hiển thị ' + a + '–' + b + ' / ' + total + '</span>' + (pages > 1 ? '<div class="pgs"><button data-page="' + (V.page - 1) + '"' + (V.page <= 0 ? ' disabled' : '') + ' aria-label="Trang trước">‹</button>' + h + '<button data-page="' + (V.page + 1) + '"' + (V.page >= pages - 1 ? ' disabled' : '') + ' aria-label="Trang sau">›</button></div>' : '');
 }
 
+  function fillSet() {
+    if (!$('ph-kw')) return;
+    $('ph-kw').value = CF.kw; $('ph-khoa').value = CF.khoa; $('ph-coso').value = CF.coSo; $('ph-mdate').value = CF.moc.date || ''; $('ph-mlo').value = CF.moc.lo; $('ph-mton').value = CF.moc.ton;
+    if (document.activeElement !== $('ph-url')) { $('ph-url').value = url(); $('ph-tok').value = tok(); }
+  }
+  window.pheno_fillSet = fillSet;
 function render() {
   renderStatus();
   const all = computeRows(), rows = all.filter(r => !r.hid), nHid = all.length - rows.length;
@@ -9043,7 +9074,7 @@ window.bcxnt_excel = async function () {
   const dmyFull = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
   const cmp = (a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.loai !== b.loai ? (a.loai === 'X' ? -1 : 1) : (a.so < b.so ? -1 : a.so > b.so ? 1 : 0);
   const save = () => { LS.set('pheno_cfg', CF); LS.set('pheno_reg', REG); };
-  function msg(t, k) { const m = $('ph-msg'); if (!m) return; m.style.color = k === 'bad' ? '#b91c1c' : k === 'ok' ? '#15803d' : k === 'warn' ? '#b45309' : '#475569'; m.textContent = t || ''; }
+  function msg(t, k) { const c = k === 'bad' ? '#b91c1c' : k === 'ok' ? '#15803d' : k === 'warn' ? '#b45309' : '#475569'; ['ph-msg', 'ph-set-msg'].forEach(id => { const m = $(id); if (m) { m.style.color = c; m.textContent = t || ''; } }); }
 
   async function api(action, extra) {
     if (!url()) throw new Error('Chưa kết nối Google Sheet (mở ⚙ Thiết lập).');
@@ -9084,19 +9115,18 @@ window.bcxnt_excel = async function () {
   function render() {
     if (!$('ph-sum')) return;
     const nt = compute(), mo = MONTH || (MONTH = months().slice(-1)[0]), lg = ledger(mo);
-    $('ph-kw').value = CF.kw; $('ph-khoa').value = CF.khoa; $('ph-coso').value = CF.coSo; $('ph-mdate').value = CF.moc.date || ''; $('ph-mlo').value = CF.moc.lo; $('ph-mton').value = CF.moc.ton;
-    if (document.activeElement !== $('ph-url')) { $('ph-url').value = url(); $('ph-tok').value = tok(); }
+    fillSet();
+
     const lastNT = nt.rows.length ? nt.rows[nt.rows.length - 1].v.d : '';
-    $('ph-sum').innerHTML = (!CF.moc.date ? '<div class="ph-warn" style="margin-bottom:10px">⚠️ Chưa đặt <b>ngày mốc</b>: mọi chứng từ Nội thần kinh trong dữ liệu đều bị tính từ lọ 1. Mở ⚙ Thiết lập, nhập ngày bắt đầu lọ hiện tại và số viên còn lúc đó.</div>' : '') +
-      '<div class="ph-hero"><div class="ph-kpi"><small>CÒN TẠI NỘI THẦN KINH</small><b>' + nf(nt.rem) + ' viên</b><span>Lọ #' + nt.lo + ' · cơ số ' + nt.co + '</span></div>' +
-      '<div class="ph-kpi b"><small>XUẤT CỘNG DỒN (LỌ 1 → ' + nt.lo + ')</small><b>' + nf(nt.cum) + ' viên</b><span>' + (lastNT ? 'đến ' + dmyFull(lastNT) : 'chưa có chứng từ') + '</span></div>' +
+    $('ph-sum').innerHTML = (!CF.moc.date ? '<div class="ph-warn" style="margin-bottom:10px">⚠️ Chưa đặt <b>ngày mốc</b>: mọi chứng từ Nội thần kinh trong dữ liệu đều bị tính từ lọ 1. Vào <a href="#" onclick="switchApp(4);return false" style="font-weight:800">⚙️ Cài Đặt → Cơ số Phenobarbital</a>, nhập ngày bắt đầu lọ hiện tại và số viên còn lúc đó.</div>' : '') +
+      '<div class="ph-hero"><div class="ph-kpi"><small>CÒN TẠI NỘI THẦN KINH</small><b>' + nf(nt.rem) + ' viên</b><span>Lọ #' + nt.lo + ' · cơ số ' + nt.co + (lastNT ? ' · đến ' + dmyFull(lastNT) : '') + '</span></div>' +
       '<div class="ph-kpi g"><small>TỒN CUỐI KHO ' + mo.slice(5) + '/' + mo.slice(0, 4) + ' (TÍNH SỐ)</small><b>' + (lg.td === undefined ? '—' : nf(lg.ton)) + '</b><span>' + (lg.td === undefined ? 'nhập tồn đầu kỳ để tính' : '= tồn đầu − xuất + trả') + '</span></div></div>';
     /* bảng Nội thần kinh */
-    let h = '<div class="phv"><div class="phv-scroll"><table class="phv-table nt"><colgroup><col><col><col><col><col><col><col></colgroup><thead><tr><th>Ngày</th><th>Khoa · Số chứng từ</th><th>Loại</th><th class="n">SL</th><th class="n">Xuất cộng dồn</th><th class="n">Còn tại khoa</th><th class="n">Lọ</th></tr></thead><tbody>';
-    h += '<tr class="ph-m"><td>' + (CF.moc.date ? dmy(CF.moc.date) : '—') + '</td><td colspan="2">Mốc bắt đầu</td><td class="n"></td><td class="n">' + nf(nt.start.cum) + '</td><td class="n b">' + nf(nt.start.rem) + '</td><td class="n">#' + nt.start.lo + '</td></tr>';
+    let h = '<div class="phv"><div class="phv-scroll"><table class="phv-table nt"><colgroup><col><col><col><col><col><col></colgroup><thead><tr><th>Ngày</th><th>Khoa · Số chứng từ</th><th>Loại</th><th class="n">SL</th><th class="n">Còn tại khoa</th><th class="n">Lọ</th></tr></thead><tbody>';
+    h += '<tr class="ph-m"><td>' + (CF.moc.date ? dmy(CF.moc.date) : '—') + '</td><td colspan="2">Mốc bắt đầu</td><td class="n"></td><td class="n b">' + nf(nt.start.rem) + '</td><td class="n">#' + nt.start.lo + '</td></tr>';
     nt.rows.forEach(r => {
       const v = r.v, x = v.loai === 'X';
-      h += '<tr class="' + (r.ref ? 'ph-r' : x ? '' : 'ph-t') + '"><td>' + dmy(v.d) + '</td><td><span class="kh">' + E(v.khoa || 'Nội thần kinh') + '</span><span class="so">' + E(v.so || '(không có số CT)') + '</span></td><td class="' + (x ? 'x' : 't') + '">' + (x ? 'Xuất' : 'Trả') + '</td><td class="n ' + (x ? 'x' : 't') + '">' + (x ? '−' : '+') + nf(v.sl) + '</td><td class="n">' + nf(r.cum) + '</td><td class="n b">' + nf(r.rem) + '</td><td class="n">#' + r.lo + (r.ref ? ' 🔄' : '') + '</td></tr>';
+      h += '<tr class="' + (r.ref ? 'ph-r' : x ? '' : 'ph-t') + '"><td>' + dmy(v.d) + '</td><td><span class="kh">' + E(v.khoa || 'Nội thần kinh') + '</span><span class="so">' + E(v.so || '(không có số CT)') + '</span></td><td class="' + (x ? 'x' : 't') + '">' + (x ? 'Xuất' : 'Trả') + '</td><td class="n ' + (x ? 'x' : 't') + '">' + (x ? '' : '+') + nf(v.sl) + '</td><td class="n b">' + nf(r.rem) + '</td><td class="n">#' + r.lo + (r.ref ? ' 🔄' : '') + '</td></tr>';
     });
     h += '</tbody></table></div><div class="phv-foot"><span>' + nt.rows.length + ' chứng từ · <span style="color:#8b5cf6">■</span> mở lọ mới · <span style="color:#22c55e">■</span> trả</span><span>Còn tại khoa: <b>' + nf(nt.rem) + '</b> (lọ #' + nt.lo + ')</span></div></div>';
     $('ph-nt').innerHTML = h;
@@ -9141,9 +9171,9 @@ window.bcxnt_excel = async function () {
   function viewRows() {
     const nt = compute(), mo = MONTH, lg = ledger(mo);
     return [
-      { name: 'NoiTK', title: 'Tồn hiện có tại ' + (CF.khoa || 'Nội thần kinh') + ' — cập nhật ' + new Date().toLocaleString('vi-VN') + ' — còn ' + nt.rem + ' viên (lọ #' + nt.lo + '), xuất cộng dồn ' + nt.cum,
-        header: ['Ngày', 'Khoa', 'Số chứng từ', 'Loại', 'SL', 'Xuất cộng dồn (lọ 1→n)', 'Còn tại khoa', 'Lọ', 'Ghi chú'],
-        rows: [[CF.moc.date, 'Mốc bắt đầu', '', '', '', nt.start.cum, nt.start.rem, '#' + nt.start.lo, '']].concat(nt.rows.map(r => [r.v.d, r.v.khoa, r.v.so, r.v.loai === 'X' ? 'Xuất' : 'Trả', r.v.loai === 'X' ? -r.v.sl : r.v.sl, r.cum, r.rem, '#' + r.lo, r.ref ? 'Mở lọ mới' : ''])) },
+      { name: 'NoiTK', title: 'Tồn hiện có tại ' + (CF.khoa || 'Nội thần kinh') + ' — cập nhật ' + new Date().toLocaleString('vi-VN') + ' — còn ' + nt.rem + ' viên (lọ #' + nt.lo + ')',
+        header: ['Ngày', 'Khoa', 'Số chứng từ', 'Loại', 'SL', 'Còn tại khoa', 'Lọ', 'Ghi chú'],
+        rows: [[CF.moc.date, 'Mốc bắt đầu', '', '', '', nt.start.rem, '#' + nt.start.lo, '']].concat(nt.rows.map(r => [r.v.d, r.v.khoa, r.v.so, r.v.loai === 'X' ? 'Xuất' : 'Trả', r.v.sl, r.rem, '#' + r.lo, r.ref ? 'Mở lọ mới' : ''])) },
       { name: 'SoKho_' + mo, title: 'Sổ Phenobarbital tháng ' + mo + ' (tính số): Tồn cuối = ' + (lg.td || 0) + ' − ' + lg.X + ' + ' + lg.T + ' = ' + lg.ton,
         header: ['Ngày', 'Khoa', 'Số chứng từ', 'Xuất', 'Trả', 'Tồn'],
         rows: [[mo + '-01', 'Tồn đầu kỳ', '', '', '', lg.td || 0]].concat(lg.rows.map(r => [r.v.d, r.v.khoa, r.v.so, r.v.loai === 'X' ? r.v.sl : '', r.v.loai === 'T' ? r.v.sl : '', r.ton])) }
@@ -9187,6 +9217,75 @@ window.bcxnt_excel = async function () {
     if (v === '' || v == null) delete CF.tonDau[MONTH]; else CF.tonDau[MONTH] = Number(v);
     CF._t = Date.now(); save(); render(); if (url()) pushAll().catch(e => msg(e.message, 'bad'));
   };
+
+  /* ── Xuất bảng "Tồn hiện có tại khoa" thành ảnh PNG (vẽ canvas, không cần thư viện) ── */
+  window.pheno_exportPng = function () {
+    const nt = compute(), S = 2, W = 1000, PAD = 28, TW = W - PAD * 2, RH = 54, HH = 44;
+    const FONT = '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+    const cols = [{ t: 'Ngày', w: 120, a: 'l' }, { t: 'Khoa · Số chứng từ', w: 340, a: 'l' }, { t: 'Loại', w: 90, a: 'l' }, { t: 'SL', w: 110, a: 'r' }, { t: 'Còn tại khoa', w: 150, a: 'r' }, { t: 'Lọ', w: 134, a: 'r' }];
+    const rows = [{ k: 'm', c: [CF.moc.date ? dmyFull(CF.moc.date) : '—', 'Mốc bắt đầu', '', '', nf(nt.start.rem), '#' + nt.start.lo] }].concat(nt.rows.map(r => {
+      const v = r.v, x = v.loai === 'X';
+      return { k: r.ref ? 'r' : x ? 'x' : 't', x, c: [dmyFull(v.d), v.khoa || 'Nội thần kinh', x ? 'Xuất' : 'Trả', (x ? '' : '+') + nf(v.sl), nf(r.rem), '#' + r.lo + (r.ref ? ' (mở lọ mới)' : '')], so: v.so || '(không có số CT)' };
+    }));
+    const TOP = 112, BAN = 84, TY = TOP + BAN + 20, H = TY + HH + RH * rows.length + 56;
+    const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
+    const g = cv.getContext('2d'); g.scale(S, S); g.textBaseline = 'middle';
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const fit = (str, max) => { str = String(str); if (g.measureText(str).width <= max) return str; while (str.length > 1 && g.measureText(str + '…').width > max) str = str.slice(0, -1); return str + '…'; };
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+    /* tiêu đề */
+    g.textAlign = 'left'; g.fillStyle = '#1a2c78'; g.font = '800 28px ' + FONT; g.fillText('Phenobarbital — tồn tại ' + (CF.khoa ? CF.khoa.replace(/^./, c => c.toUpperCase()) : 'Nội thần kinh'), PAD, 46);
+    g.fillStyle = '#6b7aa8'; g.font = '500 15px ' + FONT; g.fillText('Cập nhật ' + new Date().toLocaleString('vi-VN'), PAD, 78);
+    /* banner */
+    const gr = g.createLinearGradient(PAD, 0, W - PAD, 0); gr.addColorStop(0, '#7a4dff'); gr.addColorStop(1, '#9a85f7');
+    g.fillStyle = gr; rr(PAD, TOP, TW, BAN, 16); g.fill();
+    g.fillStyle = '#fff'; g.font = '700 14px ' + FONT; g.fillText('CÒN TẠI KHOA', PAD + 22, TOP + 22);
+    g.font = '900 38px ' + FONT; g.fillText(nf(nt.rem) + ' viên', PAD + 22, TOP + 54);
+    g.textAlign = 'right'; g.font = '600 15px ' + FONT; g.fillText('Lọ #' + nt.lo + ' · cơ số ' + nt.co + ' viên', W - PAD - 22, TOP + 30);
+    const last = nt.rows.length ? nt.rows[nt.rows.length - 1].v.d : ''; g.font = '500 14px ' + FONT; g.globalAlpha = .9; g.fillText(last ? 'Chứng từ gần nhất: ' + dmyFull(last) : 'Chưa có chứng từ', W - PAD - 22, TOP + 56); g.globalAlpha = 1;
+    /* header bảng */
+    const hg = g.createLinearGradient(PAD, 0, W - PAD, 0); hg.addColorStop(0, '#2f6bf0'); hg.addColorStop(1, '#1d3f9c');
+    g.fillStyle = hg; rr(PAD, TY, TW, HH, 10); g.fill(); g.fillRect(PAD, TY + 20, TW, HH - 20);
+    let cx = PAD; g.font = '700 15px ' + FONT; g.fillStyle = '#fff';
+    cols.forEach(c => { g.textAlign = c.a === 'r' ? 'right' : 'left'; g.fillText(c.t, c.a === 'r' ? cx + c.w - 14 : cx + 14, TY + HH / 2); cx += c.w; });
+    /* các dòng */
+    rows.forEach((r, i) => {
+      const y = TY + HH + i * RH;
+      g.fillStyle = r.k === 'm' ? '#e9edf4' : r.k === 'r' ? '#ece4fd' : r.k === 't' ? '#dff5e8' : (i % 2 ? '#f4f6fd' : '#ffffff'); g.fillRect(PAD, y, TW, RH);
+      if (r.k === 'r' || r.k === 't') { g.fillStyle = r.k === 'r' ? '#8b5cf6' : '#22c55e'; g.fillRect(PAD, y, 5, RH); }
+      g.fillStyle = '#e1e6f5'; g.fillRect(PAD, y + RH - 1, TW, 1);
+      let x0 = PAD;
+      cols.forEach((c, j) => {
+        const txt = r.c[j], right = c.a === 'r', tx = right ? x0 + c.w - 14 : x0 + 14, mw = c.w - 28; g.textAlign = right ? 'right' : 'left';
+        if (j === 1 && r.so !== undefined) {
+          g.fillStyle = '#1a2c78'; g.font = '700 16px ' + FONT; g.fillText(fit(txt, mw), tx, y + 19);
+          g.fillStyle = '#6b7aa8'; g.font = '500 13px ' + FONT; g.fillText(fit(r.so, mw), tx, y + 38);
+        } else {
+          g.font = (j >= 3 ? '800 ' : '500 ') + (j === 0 ? '15px ' : '16px ') + FONT;
+          g.fillStyle = r.k === 'm' ? '#6b7aa8' : (j === 2 || j === 3) ? (r.x ? '#c2410c' : '#16813f') : j === 4 ? '#1a2c78' : '#222b45';
+          g.fillText(fit(txt, mw), tx, y + RH / 2);
+        }
+        x0 += c.w;
+      });
+    });
+    /* chân */
+    const fy = TY + HH + RH * rows.length + 28; g.textAlign = 'left'; g.font = '500 13px ' + FONT; g.fillStyle = '#4b5a8a';
+    g.fillText(nt.rows.length + ' chứng từ', PAD, fy);
+    g.fillStyle = '#8b5cf6'; g.fillRect(PAD + 110, fy - 6, 12, 12); g.fillStyle = '#4b5a8a'; g.fillText('mở lọ mới', PAD + 128, fy);
+    g.fillStyle = '#22c55e'; g.fillRect(PAD + 215, fy - 6, 12, 12); g.fillStyle = '#4b5a8a'; g.fillText('trả thuốc', PAD + 233, fy);
+    g.textAlign = 'right'; g.font = '700 14px ' + FONT; g.fillStyle = '#1a2c78'; g.fillText('Còn tại khoa: ' + nf(nt.rem) + ' viên (lọ #' + nt.lo + ')', W - PAD, fy);
+    const d = new Date(), ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'), name = 'Phenobarbital_NoiTK_' + ymd + '.png';
+    cv.toBlob(async blob => {
+      if (!blob) { msg('Không tạo được ảnh.', 'bad'); return; }
+      const file = new File([blob], name, { type: 'image/png' });
+      if (window.matchMedia && matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'Tồn Phenobarbital tại Nội thần kinh' }); msg('✓ Đã mở chia sẻ ảnh.', 'ok'); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      msg('✓ Đã xuất ảnh ' + name, 'ok');
+    }, 'image/png');
+  };
+
   window.pheno_onOpen = function () { render(); if (url() && !pulled) pull().then(render).catch(e => msg(e.message, 'bad')); };
 })();
 </script>
