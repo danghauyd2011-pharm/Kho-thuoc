@@ -9178,16 +9178,25 @@ window.bcxnt_excel = async function () {
     });
     return { rows, rem, lo, cum, start, co };
   }
-  function ledger(mo) {   /* sổ kho tính số: Tồn cuối = Tồn đầu − Xuất + Trả (mọi khoa) */
+  const nextM = mo => { let [y, m] = mo.split('-').map(Number); m++; if (m > 12) { m = 1; y++; } return y + '-' + String(m).padStart(2, '0'); };
+  const net = mo => REG.filter(v => v.d.slice(0, 7) === mo).reduce((a, v) => a + (v.loai === 'X' ? -v.sl : v.sl), 0);
+  function openOf(mo) {   /* tồn đầu kỳ: lấy mốc nhập tay gần nhất (≤ tháng này) rồi nối tiếp: tồn đầu = tồn cuối tháng trước */
+    const ks = Object.keys(CF.tonDau).filter(k => k <= mo && CF.tonDau[k] !== '' && CF.tonDau[k] != null).sort();
+    if (!ks.length) return { td: undefined };
+    let m = ks[ks.length - 1], t = Number(CF.tonDau[m]) || 0; const from = m;
+    while (m < mo) { t += net(m); m = nextM(m); }
+    return { td: t, manual: from === mo, from };
+  }
+  function ledger(mo) {   /* sổ kho tính số: Tồn cuối = Tồn đầu − Xuất + Trả (mọi khoa), tồn đầu tự nối từ tháng trước */
     const rows = REG.filter(v => v.d.slice(0, 7) === mo).sort(cmp);
-    const td = CF.tonDau[mo]; let ton = Number(td) || 0, X = 0, T = 0; const out = [];
+    const o = openOf(mo), td = o.td; let ton = Number(td) || 0, X = 0, T = 0; const out = [];
     rows.forEach(v => { if (v.loai === 'X') { ton -= v.sl; X += v.sl; } else { ton += v.sl; T += v.sl; } out.push({ v, ton }); });
-    return { rows: out, td, ton, X, T };
+    return { rows: out, td, ton, X, T, manual: o.manual, from: o.from };
   }
   const prevM = mo => { let [y, m] = mo.split('-').map(Number); m--; if (!m) { m = 12; y--; } return y + '-' + String(m).padStart(2, '0'); };
 
   /* ── hiển thị ── */
-  function months() { const s = new Set(REG.map(v => v.d.slice(0, 7))); const now = new Date(); s.add(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')); return Array.from(s).sort(); }
+  function months() { const s = new Set(REG.map(v => v.d.slice(0, 7))); const now = new Date(); s.add(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')); const ks = Object.keys(CF.tonDau).sort(); if (ks.length) { const last = Array.from(s).sort().pop(); for (let m = ks[0]; m <= last; m = nextM(m)) s.add(m); } return Array.from(s).sort(); }
   function fillSet() {
     if (!$('ph-kw')) return;
     $('ph-kw').value = CF.kw; $('ph-khoa').value = CF.khoa; $('ph-coso').value = CF.coSo; $('ph-mdate').value = CF.moc.date || ''; $('ph-mlo').value = CF.moc.lo; $('ph-mton').value = CF.moc.ton;
@@ -9202,7 +9211,7 @@ window.bcxnt_excel = async function () {
     const lastNT = nt.rows.length ? nt.rows[nt.rows.length - 1].v.d : '';
     $('ph-sum').innerHTML = (!CF.moc.date ? '<div class="ph-warn" style="margin-bottom:10px">⚠️ Chưa đặt <b>ngày mốc</b>: mọi chứng từ Nội thần kinh trong dữ liệu đều bị tính từ lọ 1. Vào <a href="#" onclick="switchApp(4);return false" style="font-weight:800">⚙️ Cài Đặt → Cơ số Phenobarbital</a>, nhập ngày bắt đầu lọ hiện tại và số viên còn lúc đó.</div>' : '') +
       '<div class="ph-hero"><div class="ph-kpi"><small>CÒN TẠI NỘI THẦN KINH</small><b>' + nf(nt.rem) + ' viên</b><span>Lọ #' + nt.lo + ' · cơ số ' + nt.co + (lastNT ? ' · đến ' + dmyFull(lastNT) : '') + '</span></div>' +
-      '<div class="ph-kpi g"><small>TỒN CUỐI KHO ' + mo.slice(5) + '/' + mo.slice(0, 4) + ' (TÍNH SỐ)</small><b>' + (lg.td === undefined ? '—' : nf(lg.ton)) + '</b><span>' + (lg.td === undefined ? 'nhập tồn đầu kỳ để tính' : '= tồn đầu − xuất + trả') + '</span></div></div>';
+      '<div class="ph-kpi g"><small>TỒN CUỐI KHO ' + mo.slice(5) + '/' + mo.slice(0, 4) + ' (TÍNH SỐ)</small><b>' + (lg.td === undefined ? '—' : nf(lg.ton)) + '</b><span>' + (lg.td === undefined ? 'nhập tồn đầu kỳ để tính' : '= tồn đầu − xuất + trả' + (lg.manual ? '' : ' · tự nối')) + '</span></div></div>';
     /* bảng Nội thần kinh */
     let h = '<div class="phv"><div class="phv-scroll"><table class="phv-table nt"><colgroup><col><col><col><col><col><col></colgroup><thead><tr><th>Ngày</th><th>Khoa · Số chứng từ</th><th>Loại</th><th class="n">SL</th><th class="n">Còn tại khoa</th><th class="n">Lọ</th></tr></thead><tbody>';
     h += '<tr class="ph-m"><td>' + (CF.moc.date ? dmy(CF.moc.date) : '—') + '</td><td colspan="2">Mốc bắt đầu</td><td class="n"></td><td class="n b">' + nf(nt.start.rem) + '</td><td class="n">#' + nt.start.lo + '</td></tr>';
@@ -9215,7 +9224,9 @@ window.bcxnt_excel = async function () {
     /* sổ kho theo tháng */
     const sel = $('ph-month'); sel.innerHTML = months().map(m => '<option value="' + m + '"' + (m === mo ? ' selected' : '') + '>Tháng ' + m.slice(5) + '/' + m.slice(0, 4) + '</option>').join('');
     $('ph-ton').value = lg.td === undefined ? '' : lg.td;
-    const pm = prevM(mo), plg = CF.tonDau[pm] !== undefined ? ledger(pm) : null;
+    $('ph-ton-hint').innerHTML = lg.td === undefined ? '<span style="color:#b45309;font-weight:700">Chưa có tồn đầu kỳ.</span> Chỉ cần nhập 1 lần ở tháng đầu tiên — các tháng sau tự nối tiếp (tồn đầu = tồn cuối tháng trước).'
+      : lg.manual ? '📌 Tồn đầu kỳ nhập tay (mốc)' + (url() ? ', đã lưu lên Sheet' : '') + '. Tháng sau tự lấy tồn cuối tháng này.' + (mo !== Object.keys(CF.tonDau).sort()[0] ? ' <button class="btn btn-sm btn-ghost" onclick="pheno_setTon(\'\')">Bỏ mốc</button>' : '')
+      : '🔗 Tự nối từ tồn cuối tháng trước (mốc ' + lg.from.slice(5) + '/' + lg.from.slice(0, 4) + '). Nhập số khác nếu cần đặt lại mốc.';
     $('ph-ton-hint').innerHTML = lg.td === undefined ? '<span style="color:#b45309;font-weight:700">Chưa nhập tồn đầu kỳ.</span>' + (plg ? ' Gợi ý theo tồn cuối tháng trước: <b>' + nf(plg.ton) + '</b> <button class="btn btn-sm btn-ghost" onclick="pheno_setTon(' + plg.ton + ')">Dùng</button>' : '') : 'Tồn đầu kỳ đã lưu' + (url() ? ' (đồng bộ lên Sheet).' : '.');
     let g = '<div class="phv"><div class="phv-scroll"><table class="phv-table lg"><colgroup><col><col><col><col><col></colgroup><thead><tr><th>Ngày</th><th>Khoa · Số chứng từ</th><th class="n">Xuất</th><th class="n">Trả</th><th class="n">Tồn</th></tr></thead><tbody>';
     g += '<tr class="ph-m"><td></td><td colspan="3">Tồn đầu kỳ</td><td class="n b">' + nf(lg.td) + '</td></tr>';
@@ -9371,5 +9382,33 @@ window.bcxnt_excel = async function () {
   window.pheno_onOpen = function () { render(); if (url() && !pulled) pull().then(render).catch(e => msg(e.message, 'bad')); };
 })();
 </script>
+<style id="home-onescreen">
+/* ═══ Trang chủ gọn 1 màn hình (iPhone): lưới 3 cột, không cần cuộn ═══ */
+#home.on{overflow:hidden!important}
+#home .hm-wrap{height:100%;box-sizing:border-box;display:flex!important;flex-direction:column;gap:6px;max-width:640px;padding:8px 12px calc(84px + env(safe-area-inset-bottom,0px))!important}
+#home .nx-row{margin:0!important;flex:none}
+#home .nx-hero{padding:10px 14px 9px!important;border-radius:18px!important}
+#home .nx-hero:before{display:none}
+#home #nx-g{display:none!important}
+#home .nx-chip{font-size:10.5px!important;padding:2px 9px!important}
+#home #nx-t{font-size:clamp(28px,8.4vw,34px)!important;margin:3px 0 0!important;line-height:1.1!important}
+#home #nx-d{font-size:11.5px!important;margin:0!important}
+#home #hm-ico{top:8px!important;right:10px!important}
+#home .hm-ib{width:28px!important;height:28px!important;font-size:14px!important;border-radius:9px!important}
+#home #hm-st{margin-top:4px!important;font-size:10px!important;gap:4px!important}
+#home #hm-st *{font-size:10px!important;line-height:1.2!important}
+#home #hm-files{flex:none}
+#home #hm-grid{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:2px}
+#home .hm-sec{margin:6px 2px 3px!important;font-size:11px!important;flex:none}
+#home .hm-sec:before{height:12px!important}
+html #home .hm-g{flex:1 1 0;min-height:0;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);gap:7px!important}
+html:not([data-skin]) #home .hm-g .hm-t,html #home .hm-g .hm-t{flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:3px!important;padding:5px 4px!important;min-height:0!important;height:auto!important;max-height:84px;border-radius:16px!important}
+html:not([data-skin]) #home .hm-g .hm-t .hm-i,html #home .hm-g .hm-t .hm-i{display:none!important}
+html:not([data-skin]) #home .hm-g .hm-t .hm-x,html #home .hm-g .hm-t .hm-x{align-items:center!important;text-align:center!important;max-width:100%!important;gap:0!important}
+html:not([data-skin]) #home .hm-g .hm-t .hm-x:after{display:none!important}
+html:not([data-skin]) #home .hm-g .hm-t .hm-n,html #home .hm-g .hm-t .hm-n{font-size:13px!important;line-height:1.2!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html:not([data-skin]) #home .hm-g .hm-t .hm-b{font-size:9.5px!important;padding:0 6px!important;margin-top:2px!important}
+@media(min-width:900px){#home .hm-wrap{max-width:760px}}
+</style>
 </body>
 </html>
