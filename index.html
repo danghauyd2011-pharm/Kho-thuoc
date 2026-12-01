@@ -7171,12 +7171,6 @@ function pagerHTML(total) {
   return '<span class="info">Hiển thị ' + a + '–' + b + ' / ' + total + '</span>' + (pages > 1 ? '<div class="pgs"><button data-page="' + (V.page - 1) + '"' + (V.page <= 0 ? ' disabled' : '') + ' aria-label="Trang trước">‹</button>' + h + '<button data-page="' + (V.page + 1) + '"' + (V.page >= pages - 1 ? ' disabled' : '') + ' aria-label="Trang sau">›</button></div>' : '');
 }
 
-  function fillSet() {
-    if (!$('ph-kw')) return;
-    $('ph-kw').value = CF.kw; $('ph-khoa').value = CF.khoa; $('ph-coso').value = CF.coSo; $('ph-mdate').value = CF.moc.date || ''; $('ph-mlo').value = CF.moc.lo; $('ph-mton').value = CF.moc.ton;
-    if (document.activeElement !== $('ph-url')) { $('ph-url').value = url(); $('ph-tok').value = tok(); }
-  }
-  window.pheno_fillSet = fillSet;
 function render() {
   renderStatus();
   const all = computeRows(), rows = all.filter(r => !r.hid), nHid = all.length - rows.length;
@@ -9112,6 +9106,12 @@ window.bcxnt_excel = async function () {
 
   /* ── hiển thị ── */
   function months() { const s = new Set(REG.map(v => v.d.slice(0, 7))); const now = new Date(); s.add(now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')); return Array.from(s).sort(); }
+  function fillSet() {
+    if (!$('ph-kw')) return;
+    $('ph-kw').value = CF.kw; $('ph-khoa').value = CF.khoa; $('ph-coso').value = CF.coSo; $('ph-mdate').value = CF.moc.date || ''; $('ph-mlo').value = CF.moc.lo; $('ph-mton').value = CF.moc.ton;
+    if (document.activeElement !== $('ph-url')) { $('ph-url').value = url(); $('ph-tok').value = tok(); }
+  }
+  window.pheno_fillSet = fillSet;
   function render() {
     if (!$('ph-sum')) return;
     const nt = compute(), mo = MONTH || (MONTH = months().slice(-1)[0]), lg = ledger(mo);
