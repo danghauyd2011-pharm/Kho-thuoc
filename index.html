@@ -2046,6 +2046,20 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
       </div>
     </div>
 
+    <!-- Ảnh PNG từ Google Sheet (Nộp BB Seduxen) -->
+    <div class="slabel">Xuất ảnh PNG từ Google Sheet</div>
+    <div class="card card-p" id="sed-sheet-card">
+      <div class="field" style="margin-bottom:10px">
+        <label class="field-label">Tháng (dữ liệu đã lưu ở tab Nộp BB Seduxen)</label>
+        <select id="sed-sheet-month" class="input"><option value="">— Bấm “Tải dữ liệu từ Sheet” —</option></select>
+      </div>
+      <div class="flex-row">
+        <button class="btn btn-sm btn-ghost" id="sed-sheet-load" style="flex:1" onclick="sed_sheetLoad(true)">☁️ Tải dữ liệu từ Sheet</button>
+        <button class="btn btn-sm" id="sed-sheet-png" style="flex:1;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff" onclick="sed_sheetPNG()">🖼️ Xuất ảnh PNG</button>
+      </div>
+      <div id="sed-sheet-msg" style="font-size:12px;color:var(--t2);margin-top:8px"></div>
+    </div>
+
     <!-- Upload files -->
     <div class="slabel">Chọn file dữ liệu</div>
     <div class="cat-card">
@@ -2137,7 +2151,7 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
         <button class="btn btn-green" style="flex:1" onclick="sed_downloadExcel()">📊 Xuất Excel</button>
         <button class="btn btn-orange" style="flex:1" onclick="sed_exportPDF()">🖨️ In / PDF</button>
       </div>
-      <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;width:100%;box-shadow:0 4px 14px rgba(37,99,235,.3)" onclick="sed_exportPNG()">🖼️ Xuất ảnh PNG (gửi Zalo)</button>
+      <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;width:100%;box-shadow:0 4px 14px rgba(37,99,235,.3)" onclick="sed_exportPNG()">🖼️ Xuất ảnh PNG (từ file vừa xử lý)</button>
 
       <div class="slabel">Bảng tổng hợp Xuất — Trả — Vỏ theo khoa phòng</div>
       <div class="card">
@@ -4900,7 +4914,47 @@ function sed_loadFile(fileOrList, kind) {
 }
 
 function sed_onTabOpen() {
-  // no-op hook, reserved for future lazy-loading
+  // Tự tải số liệu từ Google Sheet (Nộp BB Seduxen) lần đầu mở tab
+  if (typeof sdbCfg === 'function' && sdbCfg().url) {
+    if (!SDB.synced && !SDB.loading_png) sed_sheetLoad(false); else sed_sheetFillMonths();
+  }
+}
+
+function sed_sheetFillMonths() {
+  const sel = document.getElementById('sed-sheet-month'); if (!sel || typeof SDB === 'undefined') return;
+  const ms = [...new Set(Object.values(SDB.rows).map(r => r.month))].sort().reverse();
+  const cur = sel.value;
+  if (!ms.length) { sel.innerHTML = '<option value="">— Sheet chưa có dữ liệu —</option>'; return; }
+  sel.innerHTML = ms.map(m => { const [y, mo] = m.split('-'); return `<option value="${m}">Tháng ${mo}/${y}</option>`; }).join('');
+  const smv = document.getElementById('sed-month')?.value;
+  sel.value = ms.includes(cur) ? cur : (ms.includes(smv) ? smv : (ms.includes(SDB.month) ? SDB.month : ms[0]));
+}
+
+async function sed_sheetLoad(manual) {
+  const msg = document.getElementById('sed-sheet-msg'), btn = document.getElementById('sed-sheet-load');
+  if (!sdbCfg().url) { if (msg) msg.textContent = '⚠️ Chưa kết nối Google Sheet. Vào tab “Nộp BB Seduxen” để dán URL Web App.'; if (manual) alert('Chưa kết nối Google Sheet. Vào tab “Nộp BB Seduxen” để kết nối.'); return false; }
+  SDB.loading_png = true;
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tải…'; }
+  if (msg) msg.textContent = 'Đang tải dữ liệu từ Google Sheet…';
+  const ok = await sdb_load();
+  SDB.loading_png = false;
+  if (btn) { btn.disabled = false; btn.textContent = '☁️ Tải dữ liệu từ Sheet'; }
+  if (!ok) { if (msg) msg.textContent = '⚠️ ' + SDB.err; if (manual) alert(SDB.err); return false; }
+  sed_sheetFillMonths();
+  const n = Object.keys(SDB.rows).length;
+  if (msg) msg.textContent = '✅ Đã tải ' + n + ' dòng từ Sheet lúc ' + new Date().toLocaleTimeString('vi-VN');
+  return true;
+}
+
+async function sed_sheetPNG() {
+  if (!SDB.synced && !(await sed_sheetLoad(true))) return;
+  const m = document.getElementById('sed-sheet-month').value;
+  if (!m) { alert('Sheet chưa có dữ liệu tháng nào.'); return; }
+  const rows = Object.values(SDB.rows).filter(r => r.month === m)
+    .map(r => ({ dept: r.dept, drug: 'Seduxen 5mg', xuat: r.xuat, tra: r.tra, vo: r.vo }));
+  if (!rows.length) { alert('Tháng này chưa có dữ liệu trên Sheet.'); return; }
+  const [y, mo] = m.split('-');
+  sed_exportPNG({ rows, label: `Tháng ${mo}/${y}`, fileTag: `Thang_${mo}_${y}` });
 }
 
 // Parse sheet chỉ lấy Seduxen (bỏ qua excludeKeywords) theo loại chứng từ chỉ định
@@ -5255,10 +5309,10 @@ function sed_downloadExcel() {
 // ── Xuất / In PDF theo mẫu ──
 
 // ── Xuất ảnh PNG (1 ảnh duy nhất, gửi Zalo cho các khoa) — vẽ bằng canvas, không cần thư viện ──
-function sed_exportPNG() {
-  const rows = sed_getFiltered();
+function sed_exportPNG(opt) {
+  const rows = (opt && opt.rows) || sed_getFiltered();
   if (!rows.length) { alert('Chưa có dữ liệu!'); return; }
-  const info = sed_getPeriodInfo();
+  const info = (opt && opt.label) ? { label: opt.label, fileTag: opt.fileTag } : sed_getPeriodInfo();
   const tX = rows.reduce((s,r)=>s+r.xuat,0), tT = rows.reduce((s,r)=>s+r.tra,0), tV = rows.reduce((s,r)=>s+r.vo,0);
   const W = 1080, PAD = 36, HEAD = 190, FOOT = 70;
   const n = rows.length + 2;                       // + dòng tiêu đề cột + dòng tổng
