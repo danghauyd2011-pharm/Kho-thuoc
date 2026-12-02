@@ -8113,6 +8113,7 @@ function hm_pick(k, inp) {
 })();
 function home_fit() {
   const h = document.getElementById('home'); if (!h || !h.classList.contains('on')) return;
+  if (h.scrollHeight <= h.clientHeight + 2) h.scrollTop = 0;
   const W = h.querySelector('.hm-wrap').clientWidth - 24;
   const cols = Math.max(2, Math.min(5, Math.floor((W + 8) / 158)));
   const secs = [...h.querySelectorAll('.hm-g')].map(g => g.children.length);
@@ -9385,7 +9386,7 @@ window.bcxnt_excel = async function () {
 <style id="home-onescreen">
 /* ═══ Trang chủ gọn 1 màn hình (iPhone): lưới 3 cột, không cần cuộn ═══ */
 #home.on{overflow-y:auto!important}
-#home .hm-wrap{min-height:100%;box-sizing:border-box;display:flex!important;flex-direction:column;gap:6px;max-width:640px;padding:8px 12px calc(84px + env(safe-area-inset-bottom,0px))!important}
+#home .hm-wrap{min-height:0;height:auto;box-sizing:border-box;display:flex!important;flex-direction:column;gap:6px;max-width:640px;padding:8px 12px calc(84px + env(safe-area-inset-bottom,0px))!important}
 #home .nx-row{margin:0!important;flex:none}
 #home .nx-hero{padding:10px 14px 9px!important;border-radius:18px!important}
 #home .nx-hero:before{display:none}
@@ -9420,7 +9421,7 @@ html #home .hm-g .hm-t,html #home .hm-g .hm-t *{text-align:center!important}
 #home .hm-ib{width:44px!important;height:44px!important;font-size:21px!important;border-radius:14px!important}
 #home #hm-st{margin-top:8px!important}
 #home #hm-st,#home #hm-st *{font-size:13px!important}
-#home #hm-grid{flex:1 1 auto;justify-content:space-evenly}
+#home #hm-grid{flex:none;justify-content:flex-start}
 #home .hm-sec{margin:10px 4px 8px!important;font-size:15px!important}
 #home .hm-sec:before{height:16px!important}
 html #home .hm-g{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:clamp(72px,12.5dvh,130px);gap:16px!important}
