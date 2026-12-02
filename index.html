@@ -4954,7 +4954,7 @@ async function sed_sheetPNG() {
     .map(r => ({ dept: r.dept, drug: 'Seduxen 5mg', xuat: r.xuat, tra: r.tra, vo: r.vo }));
   if (!rows.length) { alert('Tháng này chưa có dữ liệu trên Sheet.'); return; }
   const [y, mo] = m.split('-');
-  sed_exportPNG({ rows, label: `Tháng ${mo}/${y}`, fileTag: `Thang_${mo}_${y}` });
+  sed_exportPNG({ rows, label: `Tháng ${mo}/${y}`, fileTag: `Thang_${mo}_${y}`, mo, y });
 }
 
 // Parse sheet chỉ lấy Seduxen (bỏ qua excludeKeywords) theo loại chứng từ chỉ định
@@ -5308,70 +5308,100 @@ function sed_downloadExcel() {
 
 // ── Xuất / In PDF theo mẫu ──
 
-// ── Xuất ảnh PNG (1 ảnh duy nhất, gửi Zalo cho các khoa) — vẽ bằng canvas, không cần thư viện ──
+// ── Xuất ảnh PNG (1 ảnh duy nhất, gửi Zalo) — cấu trúc GIỐNG HỆT file In/PDF, chỉ đổi màu ──
 function sed_exportPNG(opt) {
   const rows = (opt && opt.rows) || sed_getFiltered();
   if (!rows.length) { alert('Chưa có dữ liệu!'); return; }
-  const info = (opt && opt.label) ? { label: opt.label, fileTag: opt.fileTag } : sed_getPeriodInfo();
+  const info = (opt && opt.label) ? { label: opt.label, fileTag: opt.fileTag, isMonth: true, mo: opt.mo, y: opt.y } : sed_getPeriodInfo();
   const tX = rows.reduce((s,r)=>s+r.xuat,0), tT = rows.reduce((s,r)=>s+r.tra,0), tV = rows.reduce((s,r)=>s+r.vo,0);
-  const W = 1080, PAD = 36, HEAD = 190, FOOT = 70;
-  const n = rows.length + 2;                       // + dòng tiêu đề cột + dòng tổng
-  const RH = Math.max(34, Math.min(54, Math.round(1500 / n)));  // tự co dòng để luôn nằm gọn trong 1 ảnh
-  const H = HEAD + n * RH + FOOT;
-  const SC = 2;
-  const cv = document.createElement('canvas'); cv.width = W * SC; cv.height = H * SC;
-  const c = cv.getContext('2d'); c.scale(SC, SC);
-  const F = '"Segoe UI",Roboto,Arial,sans-serif';
-  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
-  // Banner
-  const g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#1e3a8a'); g.addColorStop(1, '#2563eb');
-  c.fillStyle = g; c.fillRect(0, 0, W, 130);
-  c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = `800 34px ${F}`; c.fillText('BẢNG ĐẾM VỎ THUỐC SEDUXEN', W/2, 48);
-  c.font = `600 22px ${F}`; c.fillText(info.label + ' · Seduxen 5mg', W/2, 90);
-  // Ô tổng hợp
-  const bw = (W - PAD*2 - 24) / 3, by = 105, bh = 62;
-  [['Tổng xuất', tX, '#2563eb'], ['Tổng trả', tT, '#16a34a'], ['Tổng vỏ', tV, '#dc2626']].forEach((b, i) => {
-    const x = PAD + i * (bw + 12);
-    c.fillStyle = '#fff'; c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.5;
-    c.beginPath(); c.roundRect(x, by, bw, bh, 12); c.fill(); c.stroke();
-    c.fillStyle = b[2]; c.font = `800 28px ${F}`; c.fillText(b[1].toLocaleString('vi-VN'), x + bw/2, by + 24);
-    c.fillStyle = '#64748b'; c.font = `600 13px ${F}`; c.fillText(b[0].toUpperCase() + ' · ' + rows.length + ' KHOA', x + bw/2, by + 48);
-  });
-  // Bảng
-  const cols = [ {t:'STT', w:70}, {t:'Khoa phòng', w:W-PAD*2-70-130*3}, {t:'Xuất', w:130}, {t:'Trả', w:130}, {t:'Vỏ', w:130} ];
-  const fs = Math.max(15, Math.min(22, RH - 18));
-  let y = HEAD;
-  const cellX = i => PAD + cols.slice(0, i).reduce((s, k) => s + k.w, 0);
-  // header cột
-  c.fillStyle = '#1e3a8a'; c.fillRect(PAD, y, W - PAD*2, RH);
-  c.fillStyle = '#fff'; c.font = `700 ${fs}px ${F}`;
-  cols.forEach((k, i) => { c.textAlign = i === 1 ? 'left' : 'center'; c.fillText(k.t, i === 1 ? cellX(i) + 14 : cellX(i) + k.w/2, y + RH/2); });
-  y += RH;
-  const fit = (t, maxW) => { while (c.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2); return t; };
+  const today = new Date(), p2 = v => String(v).padStart(2, '0');
+  const signDate = info.isMonth ? `Ngày ... tháng ${info.mo} năm ${info.y}` : `Ngày ${p2(today.getDate())} tháng ${p2(today.getMonth()+1)} năm ${today.getFullYear()}`;
+
+  const W = 1240, PAD = 50, TW = W - PAD*2, SC = 2;
+  const F = '"Times New Roman",Times,serif';
+  // Cột y hệt PDF: Stt | Khoa phòng | Tên thuốc | SL bao bì thực tế | SL trả (Trên phiếu) | SL sử dụng (Trên phiếu) | Ghi chú
+  const pct = [5, 17, 14, 16, 16, 16, 16];
+  const cw = pct.map(v => TW * v / 100);
+  const cx = i => PAD + cw.slice(0, i).reduce((a, b) => a + b, 0);
+  const heads = ['Stt', 'Khoa phòng', 'Tên thuốc', 'Số lượng bao bì thực tế', 'Số lượng trả (Trên phiếu)', 'Số lượng sử dụng (Trên phiếu)', 'Ghi chú'];
+
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  const wrap = (t, maxW) => {
+    const words = String(t).split(/\s+/), out = []; let cur = '';
+    words.forEach(w => { const tt = cur ? cur + ' ' + w : w; if (c.measureText(tt).width > maxW && cur) { out.push(cur); cur = w; } else cur = tt; });
+    if (cur) out.push(cur); return out;
+  };
+  // ── Đo kích thước để mọi thứ nằm trong 1 ảnh ──
+  const n = rows.length;
+  const fs = n > 40 ? 15 : n > 28 ? 17 : 19, lh = fs + 6, padY = n > 40 ? 5 : 8;
+  c.font = `${fs}px ${F}`;
+  const rowLines = rows.map(r => ({ dept: wrap(r.dept, cw[1] - 16), drug: wrap(r.drug, cw[2] - 16) }));
+  const rowH = rowLines.map(l => Math.max(l.dept.length, l.drug.length, 1) * lh + padY * 2);
+  c.font = `bold ${fs}px ${F}`;
+  const headLines = heads.map((h, i) => wrap(h, cw[i] - 14));
+  const headH = Math.max(...headLines.map(l => l.length)) * lh + 18;
+  const totH = lh + padY * 2;
+  const TOP = 190, SIGN = 170;
+  const H = Math.ceil(TOP + headH + rowH.reduce((a, b) => a + b, 0) + totH + SIGN);
+  cv.width = W * SC; cv.height = H * SC; c.scale(SC, SC);
+
+  // ── Nền & viền màu ──
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#1e40af'; c.fillRect(0, 0, W, 10);
+  c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillStyle = '#000';
+  // Quốc hiệu / cơ quan (giống PDF)
+  const lx = PAD + TW * 0.25, rx = PAD + TW * 0.75;
+  c.font = `bold 18px ${F}`;
+  c.fillText('SỞ Y TẾ TP ĐÀ NẴNG', lx, 42); c.fillText('BỆNH VIỆN ĐÀ NẴNG', lx, 66);
+  c.fillText('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', rx, 42); c.fillText('Độc lập – Tự do – Hạnh phúc', rx, 66);
+  c.fillStyle = '#1e40af'; c.fillRect(lx - TW * 0.175, 82, TW * 0.35, 1.5); c.fillRect(rx - TW * 0.2, 82, TW * 0.4, 1.5);
+  // Tiêu đề
+  c.fillStyle = '#1e40af'; c.font = `bold 28px ${F}`; c.fillText('BẢNG ĐẾM VỎ THUỐC SEDUXEN', W/2, 122);
+  c.fillStyle = '#000'; c.font = `italic 19px ${F}`; c.fillText(info.label + ' — theo khoa phòng', W/2, 154);
+
+  // ── Bảng ──
+  let y = TOP;
+  c.fillStyle = '#1e40af'; c.fillRect(PAD, y, TW, headH);
+  c.fillStyle = '#fff'; c.font = `bold ${fs}px ${F}`; c.textAlign = 'center';
+  heads.forEach((h, i) => { const ls = headLines[i], y0 = y + headH/2 - (ls.length - 1) * lh/2; ls.forEach((t, k) => c.fillText(t, cx(i) + cw[i]/2, y0 + k * lh)); });
+  y += headH;
+  const bg = ['#ffffff', '#eff6ff'];
   rows.forEach((r, idx) => {
-    c.fillStyle = idx % 2 ? '#f1f5f9' : '#fff'; c.fillRect(PAD, y, W - PAD*2, RH);
-    c.fillStyle = '#e2e8f0'; c.fillRect(PAD, y + RH - 1, W - PAD*2, 1);
-    c.fillStyle = '#334155'; c.font = `500 ${fs}px ${F}`; c.textAlign = 'center';
-    c.fillText(String(idx + 1), cellX(0) + 35, y + RH/2);
-    c.textAlign = 'left'; c.fillStyle = '#0f172a'; c.font = `600 ${fs}px ${F}`;
-    let nm = r.dept; c.fillText(c.measureText(nm).width > cols[1].w - 24 ? fit(nm, cols[1].w - 40) + '…' : nm, cellX(1) + 14, y + RH/2);
-    c.textAlign = 'center'; c.font = `500 ${fs}px ${F}`; c.fillStyle = '#334155';
-    c.fillText(r.xuat, cellX(2) + 65, y + RH/2); c.fillText(r.tra, cellX(3) + 65, y + RH/2);
-    c.fillStyle = '#dc2626'; c.font = `800 ${fs + 2}px ${F}`; c.fillText(r.vo, cellX(4) + 65, y + RH/2);
-    y += RH;
+    const h = rowH[idx]; c.fillStyle = bg[idx % 2]; c.fillRect(PAD, y, TW, h);
+    // tô nổi 2 cột in đậm trong PDF (bao bì thực tế & sử dụng)
+    c.fillStyle = idx % 2 ? '#dbeafe' : '#e0ecff'; c.fillRect(cx(3), y, cw[3], h); c.fillRect(cx(5), y, cw[5], h);
+    c.fillStyle = '#000'; c.textAlign = 'center'; c.font = `${fs}px ${F}`;
+    c.fillText(String(idx + 1), cx(0) + cw[0]/2, y + h/2);
+    c.fillText(String(r.tra), cx(4) + cw[4]/2, y + h/2);
+    c.font = `bold ${fs}px ${F}`;
+    c.fillText(String(r.vo), cx(3) + cw[3]/2, y + h/2); c.fillText(String(r.xuat), cx(5) + cw[5]/2, y + h/2);
+    c.font = `${fs}px ${F}`; c.textAlign = 'left';
+    [['dept', 1], ['drug', 2]].forEach(([k, i]) => { const ls = rowLines[idx][k], y0 = y + h/2 - (ls.length - 1) * lh/2; ls.forEach((t, j) => c.fillText(t, cx(i) + 8, y0 + j * lh)); });
+    y += h;
   });
-  // Dòng tổng
-  c.fillStyle = '#fef3c7'; c.fillRect(PAD, y, W - PAD*2, RH);
-  c.fillStyle = '#0f172a'; c.font = `800 ${fs}px ${F}`;
-  c.textAlign = 'right'; c.fillText('TỔNG CỘNG', cellX(2) - 14, y + RH/2);
-  c.textAlign = 'center'; c.fillText(tX, cellX(2) + 65, y + RH/2); c.fillText(tT, cellX(3) + 65, y + RH/2);
-  c.fillStyle = '#dc2626'; c.fillText(tV, cellX(4) + 65, y + RH/2);
-  c.strokeStyle = '#1e3a8a'; c.lineWidth = 2; c.strokeRect(PAD, HEAD, W - PAD*2, RH * n);
-  // Chân
-  const d = new Date(), p = v => String(v).padStart(2, '0');
-  c.fillStyle = '#64748b'; c.font = `500 15px ${F}`; c.textAlign = 'center';
-  c.fillText('Vỏ = Xuất (Chuyển kho) − Trả (Trả thuốc theo yêu cầu) · Lập ngày ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear(), W/2, H - FOOT/2);
+  // Tổng cộng (giống tfoot PDF: gộp 3 cột đầu, căn phải)
+  c.fillStyle = '#fde68a'; c.fillRect(PAD, y, TW, totH);
+  c.fillStyle = '#000'; c.font = `bold ${fs}px ${F}`; c.textAlign = 'right';
+  c.fillText('Tổng cộng:', cx(3) - 8, y + totH/2);
+  c.textAlign = 'center';
+  c.fillText(String(tV), cx(3) + cw[3]/2, y + totH/2); c.fillText(String(tT), cx(4) + cw[4]/2, y + totH/2); c.fillText(String(tX), cx(5) + cw[5]/2, y + totH/2);
+  y += totH;
+  // Lưới (viền đen như PDF)
+  c.strokeStyle = '#1e3a8a'; c.lineWidth = 1;
+  const t0 = TOP; let yy = t0;
+  c.strokeRect(PAD, t0, TW, y - t0);
+  for (let i = 1; i < 7; i++) { c.beginPath(); c.moveTo(cx(i), t0); c.lineTo(cx(i), y - totH + (i >= 3 ? totH : 0)); c.stroke(); }
+  [headH, ...rowH].forEach(h => { yy += h; c.beginPath(); c.moveTo(PAD, yy); c.lineTo(PAD + TW, yy); c.stroke(); });
+  c.lineWidth = 2; c.strokeRect(PAD, t0, TW, y - t0);
+
+  // ── Ngày & chữ ký (giống PDF) ──
+  c.fillStyle = '#000'; c.textAlign = 'right'; c.font = `italic ${fs}px ${F}`; c.fillText(signDate, PAD + TW, y + 28);
+  const sy = y + 62, sx = [PAD + TW/6, PAD + TW/2, PAD + TW*5/6];
+  ['Người lập bảng', 'Thủ kho', 'Trưởng khoa Dược'].forEach((t, i) => {
+    c.textAlign = 'center'; c.font = `bold ${fs}px ${F}`; c.fillText(t, sx[i], sy);
+    c.font = `italic ${fs - 1}px ${F}`; c.fillText('(Ký và ghi họ tên)', sx[i], sy + lh);
+  });
+
   const fname = 'Vo_Seduxen_' + info.fileTag + '.png';
   cv.toBlob(async blob => {
     if (!blob) { alert('Không tạo được ảnh!'); return; }
