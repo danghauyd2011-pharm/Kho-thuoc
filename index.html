@@ -1096,8 +1096,9 @@ body.sdb-mode .content-area{max-width:1280px}
 .shv-t th{white-space:normal;padding:6px 5px;line-height:1.15}
 .shv-t td{white-space:normal;word-break:break-word;padding:5px;line-height:1.25}
 .shv-t td.nm{min-width:0}
-.shv-t.c4 th:nth-child(1){width:19%}.shv-t.c4 th:nth-child(2){width:36%}.shv-t.c4 th:nth-child(3){width:23%}.shv-t.c4 th:nth-child(4){width:22%}
-.shv-t.c6 th:nth-child(1){width:15%}.shv-t.c6 th:nth-child(2){width:29%}.shv-t.c6 th:nth-child(3){width:17%}.shv-t.c6 th:nth-child(4){width:13%}.shv-t.c6 th:nth-child(5){width:13%}.shv-t.c6 th:nth-child(6){width:13%}
+.shv-t td:first-child,.shv-t th:first-child{overflow-wrap:anywhere;word-break:break-all;font-size:11px}
+.shv-t.c4 th:nth-child(1){width:25%}.shv-t.c4 th:nth-child(2){width:33%}.shv-t.c4 th:nth-child(3){width:22%}.shv-t.c4 th:nth-child(4){width:20%}
+.shv-t.c6 th:nth-child(1){width:19%}.shv-t.c6 th:nth-child(2){width:26%}.shv-t.c6 th:nth-child(3){width:16%}.shv-t.c6 th:nth-child(4){width:13%}.shv-t.c6 th:nth-child(5){width:13%}.shv-t.c6 th:nth-child(6){width:13%}
 .shv-pv{border:1px solid #dbe3ee;border-radius:10px;overflow:hidden;background:#fff;position:relative}
 .shv-pv .shv-pvh{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11.5px;color:#64748b}
 .shv-pv .shv-pvh span{flex:1}
@@ -2248,8 +2249,9 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
         <select id="sed-sheet-month" class="input" onchange="sed_sheetPreview()"><option value="">— Bấm “Tải dữ liệu từ Sheet” —</option></select>
       </div>
       <div class="flex-row" style="align-items:center">
-        <div style="flex:1;font-size:12px;color:var(--t2)">Bấm ☁️ để tải · 📤 để gửi ảnh</div>
+        <div style="flex:1;font-size:12px;color:var(--t2)">☁️ tải · 📤 gửi · 🖨️ in</div>
         <button class="sed-ib" id="sed-sheet-load" onclick="sed_sheetLoad(true)" title="Tải dữ liệu từ Google Sheet">☁️</button>
+        <button class="sed-ib" onclick="sed_sheetPrint()" title="In ảnh ra giấy A4">🖨️</button>
         <button class="sed-ib pri" id="sed-sheet-png" onclick="sed_sheetPNG()" title="Xuất / Gửi ảnh PNG">📤</button>
       </div>
       <div id="sed-sheet-msg" style="font-size:12px;color:var(--t2);margin-top:8px"></div>
@@ -5461,14 +5463,14 @@ function sed_buildPNG(opt) {
   c.strokeStyle = NAVY; c.lineWidth = 2; c.strokeRect(PAD, t0, TW, y - t0);
 
   const fname = 'Vo_Seduxen_' + info.fileTag + '.png';
-  return new Promise(resolve => cv.toBlob(blob => resolve(blob ? { blob, fname, label: info.label, url: URL.createObjectURL(blob) } : null), 'image/png'));
+  return new Promise(resolve => cv.toBlob(blob => resolve(blob ? { blob, fname, label: info.label, title: 'Vỏ Seduxen ' + info.label, url: URL.createObjectURL(blob) } : null), 'image/png'));
 }
 
 // Gửi thẳng: chia sẻ (Zalo…) nếu thiết bị hỗ trợ, nếu không thì tải về
 async function sed_pngDeliver(res) {
   const file = new File([res.blob], res.fname, { type: 'image/png' });
   try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Vỏ Seduxen ' + res.label }); return; }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share(res.title ? { files: [file], title: res.title } : { files: [file] }); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = res.url; a.download = res.fname;
   document.body.appendChild(a); a.click(); a.remove();
@@ -8358,16 +8360,16 @@ const shvE = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&a
 const shvN = n => Number(n || 0).toLocaleString('vi-VN');
 function shv_card(k) {
   SHV[k] = { months: null, month: '', data: null, q: '', f: 'all', loading: false, pv: null };
-  const K = "'" + k + "'";
+  const K = "'" + k + "'", kk = k === 'kk';
   return '<div class="shv" id="shv-' + k + '"><div class="shv-h" onclick="shv_toggle(' + K + ')"><span>☁️ Dữ liệu đã lưu trên Google Sheet</span><i id="shv-' + k + '-st">Bấm để xem</i></div><div class="shv-b">' +
     '<div class="shv-r"><select id="shv-' + k + '-m" onchange="shv_pick(' + K + ',this.value)"></select>' +
       '<button class="ib" title="Tải lại danh sách tháng" onclick="shv_months(' + K + ',true)">🔄</button>' +
-      '<button class="ib pri" id="shv-' + k + '-png" title="Xem trước &amp; xuất ảnh PNG" onclick="shv_png(' + K + ')">🖼️</button></div>' +
-    '<div class="shv-r"><input id="shv-' + k + '-q" placeholder="🔍 Tìm mã, tên thuốc…" oninput="SHV[' + K + '].q=this.value.trim().toLowerCase();shv_render(' + K + ')" autocomplete="off">' +
-      '<button class="ib on" data-f="all" title="Tất cả" onclick="shv_f(' + K + ',\'all\')">☰</button><button class="ib" data-f="diff" title="Chỉ mặt hàng chênh lệch" onclick="shv_f(' + K + ',\'diff\')">⚠️</button></div>' +
+      (kk ? '' : '<button class="ib pri" id="shv-' + k + '-png" title="Xem trước &amp; xuất ảnh PNG" onclick="shv_png(' + K + ')">🖼️</button>') + '</div>' +
+    (kk ? '' : '<div class="shv-r"><input id="shv-' + k + '-q" placeholder="🔍 Tìm mã, tên thuốc…" oninput="SHV[' + K + '].q=this.value.trim().toLowerCase();shv_render(' + K + ')" autocomplete="off">' +
+      '<button class="ib on" data-f="all" title="Tất cả" onclick="shv_f(' + K + ',\'all\')">☰</button><button class="ib" data-f="diff" title="Chỉ mặt hàng chênh lệch" onclick="shv_f(' + K + ',\'diff\')">⚠️</button></div>') +
     '<div class="shv-sum" id="shv-' + k + '-sum"></div>' +
-    '<div class="shv-pv hidden" id="shv-' + k + '-pv"><div class="shv-pvh"><span id="shv-' + k + '-pvi"></span><button class="ib pri" title="Gửi / Chia sẻ ảnh" onclick="shv_send(' + K + ')">📤</button><button class="ib" title="Đóng xem trước" onclick="shv_pvClose(' + K + ')">✕</button></div><div class="shv-pvb"><img id="shv-' + k + '-pvimg" alt="Xem trước"></div></div>' +
-    '<div class="shv-w" id="shv-' + k + '-w"></div></div></div>';
+    '<div class="shv-pv' + (kk ? '' : ' hidden') + '" id="shv-' + k + '-pv"><div class="shv-pvh"><span id="shv-' + k + '-pvi"></span><button class="ib pri" title="Gửi / Chia sẻ ảnh" onclick="shv_send(' + K + ')">📤</button><button class="ib" title="In ảnh ra giấy A4" onclick="shv_print(' + K + ')">🖨️</button>' + (kk ? '' : '<button class="ib" title="Đóng xem trước" onclick="shv_pvClose(' + K + ')">✕</button>') + '</div><div class="shv-pvb"><img id="shv-' + k + '-pvimg" alt="Xem trước"></div></div>' +
+    '<div class="shv-w" id="shv-' + k + '-w"' + (kk ? ' style="display:none"' : '') + '></div></div></div>';
 }
 function shv_mount() {
   const a = document.querySelector('#sc-the-kho > button.btn-green'); if (a && !document.getElementById('shv-tk')) a.insertAdjacentHTML('afterend', shv_card('tk'));
@@ -8378,7 +8380,7 @@ function shv_toggle(k) {
   if (el.classList.contains('on')) { if (!SHV[k].months) shv_months(k); else shv_render(k); }
 }
 function shv_f(k, f) { SHV[k].f = f; document.querySelectorAll('#shv-' + k + ' [data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f)); shv_render(k); }
-function shv_msg(k, t) { document.getElementById('shv-' + k + '-w').innerHTML = '<div class="shv-m">' + t + '</div>'; document.getElementById('shv-' + k + '-sum').textContent = ''; }
+function shv_msg(k, t) { const w = document.getElementById('shv-' + k + '-w'); w.style.display = ''; w.innerHTML = '<div class="shv-m">' + t + '</div>'; document.getElementById('shv-' + k + '-sum').textContent = ''; }
 async function shv_months(k, force) {
   const S = SHV[k], sel = document.getElementById('shv-' + k + '-m');
   if (!cloudConfigured()) { shv_msg(k, 'Chưa kết nối Google Sheet tồn kho.<br>Vào ⚙️ Cài đặt → “Lưu tồn kho lên Google Sheet” để nhập URL và mật khẩu.'); sel.innerHTML = ''; return; }
@@ -8406,6 +8408,7 @@ async function shv_pick(k, m) {
 function shv_cur() { const o = {}; try { if (typeof drugMap !== 'undefined' && Object.keys(drugMap).length) getBBKKData().forEach(r => { o[normMa(r.ma)] = r; }); } catch (e) {} return o; }
 function shv_render(k) {
   const S = SHV[k]; if (!S.data) return;
+  if (k === 'kk') { shv_kkRender(); return; }
   const cur = shv_cur(), hasCur = Object.keys(cur).length > 0;
   let rows = S.data.map(r => { const c = cur[normMa(r.ma)], t = parseFloat(r.ton) || 0; return { ma: r.ma, ten: r.ten, hl: r.hl, ton: t, cur: c ? c.ton : null, diff: c ? c.ton - t : null }; });
   const sheetKeys = new Set(S.data.map(r => normMa(r.ma)));
@@ -8481,8 +8484,25 @@ function png_table(o) {
   for (let i = 1; i < nc; i++) { c.beginPath(); c.moveTo(cx(i), t0); c.lineTo(cx(i), o.total && i < o.total.upto ? y - totH : y); c.stroke(); }
   let yy = t0; [headH, ...rowH].forEach(h => { yy += h; c.beginPath(); c.moveTo(PAD, yy); c.lineTo(PAD + TW, yy); c.stroke(); });
   c.strokeStyle = NAVY; c.lineWidth = 2; c.strokeRect(PAD, t0, TW, y - t0);
-  return new Promise(res => cv.toBlob(b => res(b ? { blob: b, fname: o.fname, label: o.label || '', url: URL.createObjectURL(b) } : null), 'image/png'));
+  return new Promise(res => cv.toBlob(b => res(b ? { blob: b, fname: o.fname, label: o.label || '', title: o.title || '', url: URL.createObjectURL(b) } : null), 'image/png'));
 }
+
+/* ── In ảnh PNG ra giấy A4 (ảnh ngắn: vừa 1 trang; ảnh dài: rộng hết trang, tự sang trang) ── */
+async function png_print(res) {
+  if (!res) { alert('Chưa có ảnh để in.'); return; }
+  const du = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(res.blob); });
+  const im = new Image(); im.src = du; await im.decode();
+  const tall = im.naturalHeight / im.naturalWidth > 1.55;
+  const css = tall ? 'img{width:100%;height:auto;display:block}' : 'img{max-width:100%;max-height:274mm;display:block;margin:0 auto}';
+  mobilePrint('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + shvE(res.title || res.label || 'In ảnh') + '</title><style>@page{size:A4;margin:8mm}html,body{margin:0;padding:0}' + css + '</style></head><body><img src="' + du + '"></body></html>', res.title || 'In ảnh');
+}
+async function sed_sheetPrint() {
+  if (!SDB.synced && !(await sed_sheetLoad(true))) return;
+  if (!_sedPrev) await sed_sheetPreview();
+  if (!_sedPrev) { alert('Tháng này chưa có dữ liệu trên Sheet.'); return; }
+  png_print(_sedPrev);
+}
+function shv_print(k) { const S = SHV[k]; if (S.pv) png_print(S.pv); }
 
 /* ── Dữ liệu Sheet (Kiểm kê / Thẻ kho): xem trước & xuất ảnh PNG ── */
 function shv_calc(k) {
@@ -8494,9 +8514,16 @@ function shv_calc(k) {
   const list = rows.filter(r => (!S.q || (String(r.ma) + ' ' + r.ten).toLowerCase().includes(S.q)) && (S.f === 'all' || r.diff || r.only));
   return { list, hasCur };
 }
-async function shv_png(k) {
+function shv_kkRender() {
+  const S = SHV.kk, tot = S.data.reduce((a, r) => a + (parseFloat(r.ton) || 0), 0);
+  document.getElementById('shv-kk-w').style.display = 'none';
+  document.getElementById('shv-kk-sum').innerHTML = '📄 Tháng <b>' + shvE(S.month) + '</b> · <b>' + S.data.length + '</b> mặt hàng · Tổng tồn <b>' + shvN(tot) + '</b>';
+  if (!S.data.length) { shv_msg('kk', 'Tháng này chưa có dữ liệu.'); return; }
+  shv_png('kk', true);
+}
+async function shv_png(k, auto) {
   const S = SHV[k], C = shv_calc(k);
-  if (!C || !C.list.length) { alert('Chưa có dữ liệu để xuất. Hãy chọn tháng trước.'); return; }
+  if (!C || !C.list.length) { if (!auto) alert('Chưa có dữ liệu để xuất. Hãy chọn tháng trước.'); return; }
   const btn = document.getElementById('shv-' + k + '-png'); if (btn) btn.disabled = true;
   const withCur = C.hasCur && S.f === 'diff', R = '#dc2626', G = '#15803d';
   const heads = ['Stt', 'Mã hàng', 'Tên thuốc', 'Hàm lượng', 'Tồn cuối tháng'].concat(withCur ? ['Hiện tại', 'Chênh lệch'] : []);
@@ -8509,13 +8536,13 @@ async function shv_png(k) {
       align: withCur ? ['c', 'l', 'l', 'l', 'c', 'c', 'c'] : ['c', 'l', 'l', 'l', 'c'],
       colColor: { 4: INK_BLACK(), 5: INK_BLACK() }, colBold: { 4: 1 }, tint: [4],
       total: { label: 'Tổng cộng:', upto: 4, vals: { 4: shvN(total) } },
-      fname: (k === 'kk' ? 'Kiem_ke_' : 'Ton_kho_') + S.month + (S.f === 'diff' ? '_chenh_lech' : '') + '.png', label: 'Tồn cuối tháng ' + S.month
+      fname: (k === 'kk' ? 'Kiem_ke_' : 'Ton_kho_') + S.month + (S.f === 'diff' ? '_chenh_lech' : '') + '.png', label: 'Tồn cuối tháng ' + S.month, title: (k === 'kk' ? 'Biên bản kiểm kê tồn kho tháng ' : 'Tồn kho tháng ') + S.month
     });
     if (!res) { alert('Không tạo được ảnh!'); return; }
     shv_pvClose(k); S.pv = res;
     document.getElementById('shv-' + k + '-pvimg').src = res.url;
     document.getElementById('shv-' + k + '-pvi').textContent = '👁️ ' + res.label + ' · ' + C.list.length + ' mặt hàng · ' + Math.round(res.blob.size / 1024) + ' KB';
-    const pv = document.getElementById('shv-' + k + '-pv'); pv.classList.remove('hidden'); pv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const pv = document.getElementById('shv-' + k + '-pv'); pv.classList.remove('hidden'); if (!auto) pv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } finally { if (btn) btn.disabled = false; }
 }
 const INK_BLACK = () => '#0f172a';
@@ -8523,7 +8550,7 @@ function shv_send(k) { const S = SHV[k]; if (S.pv) sed_pngDeliver(S.pv); }
 function shv_pvClose(k) {
   const S = SHV[k]; if (!S) return;
   if (S.pv && S.pv.url) URL.revokeObjectURL(S.pv.url); S.pv = null;
-  const pv = document.getElementById('shv-' + k + '-pv'); if (pv) pv.classList.add('hidden');
+  const pv = document.getElementById('shv-' + k + '-pv'); if (pv && k !== 'kk') pv.classList.add('hidden');
 }
 
 /* ── Thẻ kho của 1 mã hàng → ảnh PNG ── */
@@ -8539,7 +8566,7 @@ async function tk_exportPNG() {
     pct: [13, 31, 9, 9, 9, 29], align: ['c', 'l', 'c', 'c', 'c', 'l'],
     colColor: { 2: '#15803d', 3: '#dc2626', 4: '#0f172a' }, colBold: { 2: 1, 3: 1, 4: 1 },
     caption: ['THẺ KHO THUỐC GÂY NGHIỆN – HƯỚNG THẦN – TIỀN CHẤT', d.name + '  ·  Mã hàng: ' + ma + (d.hl ? '  ·  Hàm lượng: ' + d.hl : '')],
-    fname: 'The_kho_' + String(ma).replace(/[^a-zA-Z0-9]/g, '_') + '.png', label: d.name
+    fname: 'The_kho_' + String(ma).replace(/[^a-zA-Z0-9]/g, '_') + '.png', label: d.name, title: 'Thẻ kho ' + d.name
   });
   if (!res) { alert('Không tạo được ảnh!'); return; }
   sed_pngDeliver(res);
