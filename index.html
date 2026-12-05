@@ -1083,6 +1083,35 @@ body.pb-mode .dnav-btn.active{border-left-color:#2dd4bf}
 .sdb-pop .box{background:#fff;border-radius:14px;padding:16px;width:min(380px,100%);display:flex;flex-direction:column;gap:10px}
 .sdb-msg{font-size:12.5px;font-weight:600;white-space:pre-wrap}.sdb-msg.ok{color:#15803d}.sdb-msg.bad{color:#be123c}
 body.sdb-mode .content-area{max-width:1280px}
+/* ── Tab Vỏ Seduxen gộp 3 bước ── */
+/* ── Nút icon gọn ── */
+.ib{flex:0 0 40px;width:40px;height:34px;border:0;border-radius:9px;background:#eef2f7;font-size:17px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.ib:active{transform:scale(.94)}.ib.on{background:var(--bm2);color:#fff}.ib.pri{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff}
+.sed-ib{flex:0 0 46px;width:46px;height:44px;border:0;border-radius:12px;background:#eef2f7;font-size:20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.sed-ib.pri{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.3)}
+.sed-ib:disabled{opacity:.6}
+/* Bảng dữ liệu Sheet (Thẻ kho / Kiểm kê): vừa khít chiều ngang, không phải kéo ngang */
+.shv-w{overflow-x:hidden}
+.shv-t{table-layout:fixed;font-size:12px}
+.shv-t th{white-space:normal;padding:6px 5px;line-height:1.15}
+.shv-t td{white-space:normal;word-break:break-word;padding:5px;line-height:1.25}
+.shv-t td.nm{min-width:0}
+.shv-t.c4 th:nth-child(1){width:19%}.shv-t.c4 th:nth-child(2){width:36%}.shv-t.c4 th:nth-child(3){width:23%}.shv-t.c4 th:nth-child(4){width:22%}
+.shv-t.c6 th:nth-child(1){width:15%}.shv-t.c6 th:nth-child(2){width:29%}.shv-t.c6 th:nth-child(3){width:17%}.shv-t.c6 th:nth-child(4){width:13%}.shv-t.c6 th:nth-child(5){width:13%}.shv-t.c6 th:nth-child(6){width:13%}
+.shv-pv{border:1px solid #dbe3ee;border-radius:10px;overflow:hidden;background:#fff;position:relative}
+.shv-pv .shv-pvh{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11.5px;color:#64748b}
+.shv-pv .shv-pvh span{flex:1}
+.shv-pv .shv-pvb{max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.shv-pv img{width:100%;height:auto;display:block}
+
+.sed-steps{display:flex;gap:4px;background:#eef2f7;border-radius:12px;padding:4px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+.sed-steps button{flex:1;border:0;background:transparent;border-radius:9px;padding:10px 4px;font:inherit;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;white-space:nowrap}
+.sed-steps button b{color:#94a3b8;margin-right:2px}
+.sed-steps button.on{background:#fff;color:var(--c3d,#1e3a8a);font-weight:800;box-shadow:0 1px 4px rgba(15,23,42,.14)}
+.sed-steps button.on b{color:var(--c3d,#1e3a8a)}
+.sed-sec{display:none}
+.sed-sec.on{display:contents}
+
 .sdb-acts .btn,.sdb-bar .btn{width:auto}
 .sdb-row{grid-template-columns:56px minmax(150px,1.6fr) 60px 60px 60px 150px minmax(120px,1fr)}
 .sdb-list{overflow:visible}.sdb-list .sdb-hd{border-radius:14px 14px 0 0}
@@ -1672,13 +1701,10 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
         <span class="db-icon">📄</span> Biên Bản
       </button>
       <button class="dnav-btn" id="sb-seduxen" onclick="switchTab('tab-seduxen');closeDrawer()">
-        <span class="db-icon">🔢</span> Đếm Vỏ Seduxen
+        <span class="db-icon">🔢</span> Vỏ Seduxen
       </button>
       <button class="dnav-btn" id="sb-pheno" onclick="switchTab('tab-pheno');closeDrawer()">
         <span class="db-icon">💊</span> Cơ số Phenobarbital
-      </button>
-      <button class="dnav-btn" id="sb-sedbb" onclick="switchTab('tab-sedbb');closeDrawer()">
-        <span class="db-icon">✅</span> Nộp BB Seduxen
       </button>
     </div>
 
@@ -1800,10 +1826,6 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
     <button class="inner-tab tab3" id="nav-pheno" onclick="switchTab('tab-pheno')">
       <div class="it-icon">💊</div>
       <div class="it-label">Phenobarbital</div>
-    </button>
-    <button class="inner-tab tab3" id="nav-sedbb" onclick="switchTab('tab-sedbb')">
-      <div class="it-icon">✅</div>
-      <div class="it-label">Nộp BB</div>
     </button>
   </nav>
 
@@ -2036,9 +2058,9 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
   <div id="tab-seduxen" class="screen">
 
     <div class="hero hero-3">
-      <div class="hero-eye">Đếm Vỏ Thuốc Seduxen</div>
-      <div class="hero-title">Xuất chuyển kho → Trả theo yêu cầu</div>
-      <div class="hero-sub">Tổng hợp Xuất / Trả / Vỏ theo khoa phòng &amp; theo tháng</div>
+      <div class="hero-eye">Vỏ Thuốc Seduxen</div>
+      <div class="hero-title">Đếm vỏ → Theo dõi nộp BB → Gửi khoa</div>
+      <div class="hero-sub">① Tổng hợp Xuất / Trả / Vỏ · ② Khoa nộp biên bản · ③ Xuất ảnh gửi Zalo</div>
       <div class="hero-stats">
         <div class="hs"><div class="hs-v" id="sed-ss-month">—</div><div class="hs-l">Tháng</div></div>
         <div class="hs"><div class="hs-v" id="sed-ss-depts">—</div><div class="hs-l">Khoa phòng</div></div>
@@ -2046,24 +2068,14 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
       </div>
     </div>
 
-    <!-- Ảnh PNG từ Google Sheet (Nộp BB Seduxen) -->
-    <div class="slabel">Xuất ảnh PNG từ Google Sheet</div>
-    <div class="card card-p" id="sed-sheet-card">
-      <div class="field" style="margin-bottom:10px">
-        <label class="field-label">Tháng (dữ liệu đã lưu ở tab Nộp BB Seduxen)</label>
-        <select id="sed-sheet-month" class="input" onchange="sed_sheetPreview()"><option value="">— Bấm “Tải dữ liệu từ Sheet” —</option></select>
-      </div>
-      <div class="flex-row">
-        <button class="btn btn-sm btn-ghost" id="sed-sheet-load" style="flex:1" onclick="sed_sheetLoad(true)">☁️ Tải dữ liệu từ Sheet</button>
-        <button class="btn btn-sm" id="sed-sheet-png" style="flex:1;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff" onclick="sed_sheetPNG()">📤 Xuất / Gửi ảnh</button>
-      </div>
-      <div id="sed-sheet-msg" style="font-size:12px;color:var(--t2);margin-top:8px"></div>
-      <div id="sed-sheet-prev" class="hidden" style="margin-top:10px;border:1px solid var(--border);border-radius:12px;background:#fff;overflow:hidden">
-        <div style="padding:6px 10px;font-size:11.5px;color:#64748b;background:#f8fafc;border-bottom:1px solid #e2e8f0">👁️ Xem trước ảnh sẽ gửi · <span id="sed-sheet-prev-info"></span></div>
-        <div style="max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch"><img id="sed-sheet-prev-img" alt="Xem trước" style="width:100%;height:auto;display:block"></div>
-      </div>
+    <!-- Điều hướng 3 bước -->
+    <div class="sed-steps" id="sed-steps">
+      <button class="on" data-sec="data" onclick="sed_goSec('data')"><b>①</b> Số liệu</button>
+      <button data-sec="nop" onclick="sed_goSec('nop')"><b>②</b> Nộp BB</button>
+      <button data-sec="img" onclick="sed_goSec('img')"><b>③</b> Ảnh gửi khoa</button>
     </div>
 
+    <div class="sed-sec on" id="sed-sec-data">
     <!-- Upload files -->
     <div class="slabel">Chọn file dữ liệu</div>
     <div class="cat-card">
@@ -2154,8 +2166,8 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
       <div class="flex-row">
         <button class="btn btn-green" style="flex:1" onclick="sed_downloadExcel()">📊 Xuất Excel</button>
         <button class="btn btn-orange" style="flex:1" onclick="sed_exportPDF()">🖨️ In / PDF</button>
+        <button class="btn" style="flex:0 0 52px;padding:0;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-size:20px" onclick="sed_exportPNG()" title="Xuất ảnh PNG (từ file vừa xử lý)">🖼️</button>
       </div>
-      <button class="btn" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;width:100%;box-shadow:0 4px 14px rgba(37,99,235,.3)" onclick="sed_exportPNG()">🖼️ Xuất ảnh PNG (từ file vừa xử lý)</button>
 
       <div class="slabel">Bảng tổng hợp Xuất — Trả — Vỏ theo khoa phòng</div>
       <div class="card">
@@ -2181,44 +2193,10 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
       </div>
     </div>
 
-  </div><!-- /tab-seduxen -->
-
-  <!-- ════ TAB: CƠ SỐ PHENOBARBITAL (lọ cho Nội thần kinh mượn · lưu Google Sheet) — thiết lập nằm ở ⚙️ Cài Đặt ════ -->
-  <div id="tab-pheno" class="screen">
-    <div class="card">
-      <div class="card-p" style="display:flex;flex-direction:column;gap:10px">
-        <div id="ph-sum"></div>
-        <div class="flex-row">
-          <button class="btn btn-sm btn-primary" style="flex:1" onclick="pheno_process()">⚡ Cập nhật từ file đã nạp</button>
-          <button class="btn btn-sm btn-ghost" style="flex:1" onclick="pheno_sync()">☁️ Đồng bộ Sheet</button>
-        </div>
-        <div id="ph-msg" style="font-size:12.5px;font-weight:600"></div>
-      </div>
     </div>
 
-    <div class="card">
-      <div class="card-hdr" style="justify-content:space-between">
-        <div class="c-title">Tồn hiện có tại khoa Nội thần kinh</div>
-        <button class="btn btn-sm btn-primary" onclick="pheno_exportPng()">🖼 Xuất ảnh PNG</button>
-      </div>
-      <div class="card-p" style="padding:10px"><div id="ph-nt"></div></div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr"><div class="c-title">Sổ Phenobarbital theo tháng</div></div>
-      <div class="card-p" style="display:flex;flex-direction:column;gap:10px">
-        <div class="flex-row" style="align-items:flex-end">
-          <label style="flex:1;min-width:130px;font-size:12px;font-weight:700;color:var(--t2)">Tháng<select class="input" id="ph-month" onchange="pheno_setMonth(this.value)"></select></label>
-          <label style="flex:1;min-width:130px;font-size:12px;font-weight:700;color:var(--t2)">Tồn đầu kỳ (viên)<input class="input" id="ph-ton" type="number" onchange="pheno_setTon(this.value)" placeholder="nhập tồn đầu"></label>
-        </div>
-        <div id="ph-ton-hint" style="font-size:12px;color:var(--t2)"></div>
-        <div id="ph-led"></div>
-      </div>
-    </div>
-  </div><!-- /tab-pheno -->
-
-  <!-- ════ SCREEN 4: NỘP BIÊN BẢN VỎ SEDUXEN (dashboard tương tác, lưu Google Sheet) ════ -->
-  <div id="tab-sedbb" class="screen">
+    <!-- ═ BƯỚC 2: NỘP BIÊN BẢN ═ -->
+    <div class="sed-sec" id="sed-sec-nop">
     <div class="sdb"><div class="sdbc">
       <div class="sdbh">
         <div class="sdbh-t">✅ Nộp BB hủy vỏ</div>
@@ -2258,7 +2236,68 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
       <div class="field"><label class="field-label">Ghi chú</label><input class="input" id="sdb-edit-n" placeholder="Ghi chú" autocomplete="off"></div>
       <div class="flex-row"><button class="btn btn-sm btn-ghost" style="flex:1" onclick="sdb_editClose()">Hủy</button><button class="btn btn-sm btn-primary" style="flex:1" onclick="sdb_editSave()">Lưu</button></div>
     </div></div>
-  </div><!-- /tab-sedbb -->
+    </div>
+
+    <!-- ═ BƯỚC 3: ẢNH GỬI KHOA ═ -->
+    <div class="sed-sec" id="sed-sec-img">
+      <div class="notice n-blue"><span class="n-i">ℹ️</span><span>Chọn tháng → xem trước ảnh → bấm <strong>Xuất / Gửi ảnh</strong>. Số liệu lấy từ Google Sheet (cùng nguồn với bước ② Nộp BB).</span></div>
+    <div class="slabel">Xuất ảnh PNG từ Google Sheet</div>
+    <div class="card card-p" id="sed-sheet-card">
+      <div class="field" style="margin-bottom:10px">
+        <label class="field-label">Tháng (số liệu đã lưu trên Google Sheet)</label>
+        <select id="sed-sheet-month" class="input" onchange="sed_sheetPreview()"><option value="">— Bấm “Tải dữ liệu từ Sheet” —</option></select>
+      </div>
+      <div class="flex-row" style="align-items:center">
+        <div style="flex:1;font-size:12px;color:var(--t2)">Bấm ☁️ để tải · 📤 để gửi ảnh</div>
+        <button class="sed-ib" id="sed-sheet-load" onclick="sed_sheetLoad(true)" title="Tải dữ liệu từ Google Sheet">☁️</button>
+        <button class="sed-ib pri" id="sed-sheet-png" onclick="sed_sheetPNG()" title="Xuất / Gửi ảnh PNG">📤</button>
+      </div>
+      <div id="sed-sheet-msg" style="font-size:12px;color:var(--t2);margin-top:8px"></div>
+      <div id="sed-sheet-prev" class="hidden" style="margin-top:10px;border:1px solid var(--border);border-radius:12px;background:#fff;overflow:hidden">
+        <div style="padding:6px 10px;font-size:11.5px;color:#64748b;background:#f8fafc;border-bottom:1px solid #e2e8f0">👁️ Xem trước ảnh sẽ gửi · <span id="sed-sheet-prev-info"></span></div>
+        <div style="max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch"><img id="sed-sheet-prev-img" alt="Xem trước" style="width:100%;height:auto;display:block"></div>
+      </div>
+    </div>
+
+    </div>
+
+  </div><!-- /tab-seduxen -->
+
+  <!-- ════ TAB: CƠ SỐ PHENOBARBITAL (lọ cho Nội thần kinh mượn · lưu Google Sheet) — thiết lập nằm ở ⚙️ Cài Đặt ════ -->
+  <div id="tab-pheno" class="screen">
+    <div class="card">
+      <div class="card-p" style="display:flex;flex-direction:column;gap:10px">
+        <div id="ph-sum"></div>
+        <div class="flex-row">
+          <button class="btn btn-sm btn-primary" style="flex:1" onclick="pheno_process()">⚡ Cập nhật từ file đã nạp</button>
+          <button class="btn btn-sm btn-ghost" style="flex:1" onclick="pheno_sync()">☁️ Đồng bộ Sheet</button>
+        </div>
+        <div id="ph-msg" style="font-size:12.5px;font-weight:600"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr" style="justify-content:space-between">
+        <div class="c-title">Tồn hiện có tại khoa Nội thần kinh</div>
+        <button class="btn btn-sm btn-primary" onclick="pheno_exportPng()">🖼 Xuất ảnh PNG</button>
+      </div>
+      <div class="card-p" style="padding:10px"><div id="ph-nt"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><div class="c-title">Sổ Phenobarbital theo tháng</div></div>
+      <div class="card-p" style="display:flex;flex-direction:column;gap:10px">
+        <div class="flex-row" style="align-items:flex-end">
+          <label style="flex:1;min-width:130px;font-size:12px;font-weight:700;color:var(--t2)">Tháng<select class="input" id="ph-month" onchange="pheno_setMonth(this.value)"></select></label>
+          <label style="flex:1;min-width:130px;font-size:12px;font-weight:700;color:var(--t2)">Tồn đầu kỳ (viên)<input class="input" id="ph-ton" type="number" onchange="pheno_setTon(this.value)" placeholder="nhập tồn đầu"></label>
+        </div>
+        <div id="ph-ton-hint" style="font-size:12px;color:var(--t2)"></div>
+        <div id="ph-led"></div>
+      </div>
+    </div>
+  </div><!-- /tab-pheno -->
+
+  <!-- ════ SCREEN 4: NỘP BIÊN BẢN VỎ SEDUXEN (dashboard tương tác, lưu Google Sheet) ════ -->
 
 </div><!-- /app-bbhv -->
 
@@ -2493,6 +2532,7 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
       <div class="exp-row">
         <button class="btn btn-green" style="flex:1" onclick="exportExcel()">📊 Xuất Excel</button>
         <button class="btn btn-orange" style="flex:1" onclick="exportPDF()">🖨️ In / PDF</button>
+        <button class="btn" style="flex:0 0 52px;padding:0;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-size:20px" onclick="tk_exportPNG()" title="Xuất ảnh PNG (gửi Zalo)">🖼️</button>
       </div>
 
       <div class="prev-wrap">
@@ -3780,19 +3820,30 @@ function normalizeDrugName(name) {
   return DRUG_NAME_MAP[name] || name;
 }
 
+// Tab "Nộp BB" cũ đã gộp vào tab Vỏ Seduxen (bước ②)
+let sedSec = 'data';
+function sed_goSec(sec) {
+  sedSec = sec;
+  document.querySelectorAll('#sed-steps button').forEach(b => b.classList.toggle('on', b.dataset.sec === sec));
+  ['data', 'nop', 'img'].forEach(k => document.getElementById('sed-sec-' + k).classList.toggle('on', k === sec));
+  document.body.classList.toggle('sdb-mode', sec === 'nop');
+  if (sec === 'nop' && typeof sdb_onOpen === 'function') sdb_onOpen();
+  if (sec === 'img' && typeof sed_onTabOpen === 'function') sed_onTabOpen();
+  const st = document.getElementById('sed-steps'); if (st && st.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+}
 function switchTab(tabId) {
-  document.body.classList.toggle('sdb-mode', tabId === 'tab-sedbb');
+  if (tabId === 'tab-sedbb') { switchTab('tab-seduxen'); sed_goSec('nop'); return; }
+  document.body.classList.toggle('sdb-mode', tabId === 'tab-seduxen' && sedSec === 'nop');
   document.querySelectorAll('#app-bbhv .screen').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('#bbhv-inner-nav .inner-tab').forEach(b => b.classList.remove('active'));
   document.getElementById(tabId).classList.add('active');
   const _navBtn = document.getElementById('nav-' + tabId.replace('tab-', '')); if(_navBtn) _navBtn.classList.add('active');
   // Update drawer sub-buttons
   document.querySelectorAll('#sb-bbhv-sub .dnav-btn').forEach(b => b.classList.remove('active'));
-  const sbId = tabId === 'tab-so-tra' ? 'sb-so-tra' : tabId === 'tab-seduxen' ? 'sb-seduxen' : tabId === 'tab-pheno' ? 'sb-pheno' : tabId === 'tab-sedbb' ? 'sb-sedbb' : 'sb-bien-ban';
+  const sbId = tabId === 'tab-so-tra' ? 'sb-so-tra' : tabId === 'tab-seduxen' ? 'sb-seduxen' : tabId === 'tab-pheno' ? 'sb-pheno' : 'sb-bien-ban';
   const sbBtn = document.getElementById(sbId); if(sbBtn) sbBtn.classList.add('active');
   if (tabId === 'tab-bien-ban') refreshBienBanTab();
-  if (tabId === 'tab-seduxen' && typeof sed_onTabOpen === 'function') sed_onTabOpen();
-  if (tabId === 'tab-sedbb' && typeof sdb_onOpen === 'function') sdb_onOpen();
+  if (tabId === 'tab-seduxen') { if (sedSec === 'nop' && typeof sdb_onOpen === 'function') sdb_onOpen(); else if (sedSec === 'img' && typeof sed_onTabOpen === 'function') sed_onTabOpen(); }
   if (tabId === 'tab-pheno' && typeof pheno_onOpen === 'function') pheno_onOpen();
 }
 
@@ -4962,11 +5013,11 @@ async function sed_sheetLoad(manual) {
   const msg = document.getElementById('sed-sheet-msg'), btn = document.getElementById('sed-sheet-load');
   if (!sdbCfg().url) { if (msg) msg.textContent = '⚠️ Chưa kết nối Google Sheet. Vào tab “Nộp BB Seduxen” để dán URL Web App.'; if (manual) alert('Chưa kết nối Google Sheet. Vào tab “Nộp BB Seduxen” để kết nối.'); return false; }
   SDB.loading_png = true;
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang tải…'; }
+  if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
   if (msg) msg.textContent = 'Đang tải dữ liệu từ Google Sheet…';
   const ok = await sdb_load();
   SDB.loading_png = false;
-  if (btn) { btn.disabled = false; btn.textContent = '☁️ Tải dữ liệu từ Sheet'; }
+  if (btn) { btn.disabled = false; btn.textContent = '☁️'; }
   if (!ok) { if (msg) msg.textContent = '⚠️ ' + SDB.err; if (manual) alert(SDB.err); return false; }
   sed_sheetFillMonths();
   const n = Object.keys(SDB.rows).length;
@@ -5567,7 +5618,7 @@ function goScreen(id) {
     }
   }
   if(id==='sc-the-kho') setTimeout(scaleA4, 80);
-  if(id==='sc-bbkk') setTimeout(scaleBBKK, 80);
+  if(id==='sc-bbkk') { setTimeout(scaleBBKK, 80); setTimeout(()=>{ const el=document.getElementById('shv-kk'); if(el && !el.classList.contains('on') && typeof shv_toggle==='function') shv_toggle('kk'); }, 120); }
   if(id==='sc-bcxnt') setTimeout(()=>{ if(window.bcxnt_scale) bcxnt_scale(); }, 80);
   if(window.PB) PB.onScreen(id);
 }
@@ -8098,9 +8149,8 @@ const HOME = [
   { sec: 'Huỷ vỏ', bg: '#ffedd5', items: [
     { ic: '📋', t: 'Sổ Trả Vỏ', d: 'Lập sổ trả vỏ từ file xuất / nhập', go: () => { switchApp(1); switchTab('tab-so-tra'); } },
     { ic: '📄', t: 'Biên Bản', d: 'Biên bản hủy vỏ theo ngày', go: () => { switchApp(1); switchTab('tab-bien-ban'); } },
-    { ic: '🔢', t: 'Đếm Vỏ Seduxen', d: 'Xuất – Trả – Vỏ theo khoa', go: () => { switchApp(1); switchTab('tab-seduxen'); } },
-    { ic: '💊', t: 'Cơ số Phenobarbital', d: 'Lọ 100 viên tại Nội thần kinh', go: () => { switchApp(1); switchTab('tab-pheno'); } },
-    { ic: '✅', t: 'Nộp BB Seduxen', d: 'Checklist khoa đã nộp biên bản', live: 'nopbb', go: () => { switchApp(1); switchTab('tab-sedbb'); } } ] },
+    { ic: '🔢', t: 'Vỏ Seduxen', d: 'Đếm vỏ · Nộp BB · Gửi ảnh khoa', live: 'nopbb', go: () => { switchApp(1); switchTab('tab-seduxen'); sed_goSec('data'); } },
+    { ic: '💊', t: 'Cơ số Phenobarbital', d: 'Lọ 100 viên tại Nội thần kinh', go: () => { switchApp(1); switchTab('tab-pheno'); } } ] },
   { sec: 'Thẻ kho', bg: '#dbeafe', items: [
     { ic: '📁', t: 'Nhập dữ liệu kho', d: 'Nạp file xuất, nhập, tồn', go: () => { switchApp(2); goScreen('sc-data'); } },
     { ic: '📊', t: 'Thẻ kho', d: 'Xem, in thẻ kho theo mã', go: () => { switchApp(2); goScreen('sc-the-kho'); } },
@@ -8307,12 +8357,17 @@ const SHV = {};
 const shvE = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shvN = n => Number(n || 0).toLocaleString('vi-VN');
 function shv_card(k) {
-  SHV[k] = { months: null, month: '', data: null, q: '', f: 'all', loading: false };
-  return '<div class="shv" id="shv-' + k + '"><div class="shv-h" onclick="shv_toggle(\'' + k + '\')"><span>☁️ Dữ liệu đã lưu trên Google Sheet</span><i id="shv-' + k + '-st">Bấm để xem</i></div><div class="shv-b">' +
-    '<div class="shv-r"><select id="shv-' + k + '-m" onchange="shv_pick(\'' + k + '\',this.value)"></select><button class="shv-p" onclick="shv_months(\'' + k + '\',true)">🔄 Tải lại</button></div>' +
-    '<div class="shv-r"><input id="shv-' + k + '-q" placeholder="🔍 Tìm mã, tên thuốc…" oninput="SHV[\'' + k + '\'].q=this.value.trim().toLowerCase();shv_render(\'' + k + '\')" autocomplete="off">' +
-    '<button class="shv-p on" data-f="all" onclick="shv_f(\'' + k + '\',\'all\')">Tất cả</button><button class="shv-p" data-f="diff" onclick="shv_f(\'' + k + '\',\'diff\')">Chênh lệch</button></div>' +
-    '<div class="shv-sum" id="shv-' + k + '-sum"></div><div class="shv-w" id="shv-' + k + '-w"></div></div></div>';
+  SHV[k] = { months: null, month: '', data: null, q: '', f: 'all', loading: false, pv: null };
+  const K = "'" + k + "'";
+  return '<div class="shv" id="shv-' + k + '"><div class="shv-h" onclick="shv_toggle(' + K + ')"><span>☁️ Dữ liệu đã lưu trên Google Sheet</span><i id="shv-' + k + '-st">Bấm để xem</i></div><div class="shv-b">' +
+    '<div class="shv-r"><select id="shv-' + k + '-m" onchange="shv_pick(' + K + ',this.value)"></select>' +
+      '<button class="ib" title="Tải lại danh sách tháng" onclick="shv_months(' + K + ',true)">🔄</button>' +
+      '<button class="ib pri" id="shv-' + k + '-png" title="Xem trước &amp; xuất ảnh PNG" onclick="shv_png(' + K + ')">🖼️</button></div>' +
+    '<div class="shv-r"><input id="shv-' + k + '-q" placeholder="🔍 Tìm mã, tên thuốc…" oninput="SHV[' + K + '].q=this.value.trim().toLowerCase();shv_render(' + K + ')" autocomplete="off">' +
+      '<button class="ib on" data-f="all" title="Tất cả" onclick="shv_f(' + K + ',\'all\')">☰</button><button class="ib" data-f="diff" title="Chỉ mặt hàng chênh lệch" onclick="shv_f(' + K + ',\'diff\')">⚠️</button></div>' +
+    '<div class="shv-sum" id="shv-' + k + '-sum"></div>' +
+    '<div class="shv-pv hidden" id="shv-' + k + '-pv"><div class="shv-pvh"><span id="shv-' + k + '-pvi"></span><button class="ib pri" title="Gửi / Chia sẻ ảnh" onclick="shv_send(' + K + ')">📤</button><button class="ib" title="Đóng xem trước" onclick="shv_pvClose(' + K + ')">✕</button></div><div class="shv-pvb"><img id="shv-' + k + '-pvimg" alt="Xem trước"></div></div>' +
+    '<div class="shv-w" id="shv-' + k + '-w"></div></div></div>';
 }
 function shv_mount() {
   const a = document.querySelector('#sc-the-kho > button.btn-green'); if (a && !document.getElementById('shv-tk')) a.insertAdjacentHTML('afterend', shv_card('tk'));
@@ -8322,7 +8377,7 @@ function shv_toggle(k) {
   const el = document.getElementById('shv-' + k); el.classList.toggle('on');
   if (el.classList.contains('on')) { if (!SHV[k].months) shv_months(k); else shv_render(k); }
 }
-function shv_f(k, f) { SHV[k].f = f; document.querySelectorAll('#shv-' + k + ' .shv-p[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f)); shv_render(k); }
+function shv_f(k, f) { SHV[k].f = f; document.querySelectorAll('#shv-' + k + ' [data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f)); shv_render(k); }
 function shv_msg(k, t) { document.getElementById('shv-' + k + '-w').innerHTML = '<div class="shv-m">' + t + '</div>'; document.getElementById('shv-' + k + '-sum').textContent = ''; }
 async function shv_months(k, force) {
   const S = SHV[k], sel = document.getElementById('shv-' + k + '-m');
@@ -8340,7 +8395,7 @@ async function shv_months(k, force) {
   } catch (e) { S.months = null; shv_msg(k, '⚠️ ' + shvE(e.message)); }
 }
 async function shv_pick(k, m) {
-  const S = SHV[k]; S.month = m; if (!m) return;
+  const S = SHV[k]; S.month = m; if (!m) return; shv_pvClose(k);
   shv_msg(k, '⏳ Đang tải tab ' + shvE(m) + '…');
   try {
     let d = tonSheetCache[m]; if (!d) { d = await cloudCall({ action: 'get', month: m }); tonSheetCache[m] = d; }
@@ -8359,13 +8414,137 @@ function shv_render(k) {
   let list = rows.filter(r => (!S.q || (String(r.ma) + ' ' + r.ten).toLowerCase().includes(S.q)) && (S.f === 'all' || r.diff || r.only));
   document.getElementById('shv-' + k + '-sum').innerHTML = '📄 Tab <b>' + shvE(S.month) + '</b> · <b>' + S.data.length + '</b> mặt hàng · Tổng tồn <b>' + shvN(total) + '</b>' + (hasCur ? ' · <b style="color:' + (nd ? '#dc2626' : '#15803d') + '">' + nd + '</b> mặt hàng lệch so với số liệu đang xử lý' : '');
   const LIM = 300, shown = list.slice(0, LIM);
-  document.getElementById('shv-' + k + '-w').innerHTML = shown.length ? '<table class="shv-t"><thead><tr><th>Mã</th><th>Tên thuốc</th><th>HL</th><th class="n">Tồn Sheet</th>' + (hasCur ? '<th class="n">Hiện tại</th><th class="n">Lệch</th>' : '') + '</tr></thead><tbody>' + shown.map(r => '<tr' + (k === 'tk' ? ' class="go" onclick="shv_open(\'' + shvE(String(r.ma).replace(/'/g, '')) + '\')"' : '') + '><td>' + shvE(r.ma) + '</td><td class="nm">' + shvE(r.ten) + '</td><td>' + shvE(r.hl) + '</td><td class="n">' + (r.ton === null ? '—' : shvN(r.ton)) + '</td>' + (hasCur ? '<td class="n">' + (r.cur === null ? '—' : shvN(r.cur)) + '</td><td class="n">' + (r.only ? '<span class="shv-new">mới</span>' : r.diff ? '<span class="' + (r.diff > 0 ? 'shv-pos">+' : 'shv-neg">') + shvN(r.diff) + '</span>' : (r.cur === null ? '' : '0')) + '</td>' : '') + '</tr>').join('') + '</tbody></table>' + (list.length > LIM ? '<div class="shv-m">Hiển thị ' + LIM + '/' + list.length + ' dòng — gõ tên để lọc</div>' : '') : '<div class="shv-m">Không có dòng nào.</div>';
+  document.getElementById('shv-' + k + '-w').innerHTML = shown.length ? '<table class="shv-t ' + (hasCur ? 'c6' : 'c4') + '"><thead><tr><th>Mã</th><th>Tên thuốc</th><th>HL</th><th class="n">Tồn Sheet</th>' + (hasCur ? '<th class="n">Hiện tại</th><th class="n">Lệch</th>' : '') + '</tr></thead><tbody>' + shown.map(r => '<tr' + (k === 'tk' ? ' class="go" onclick="shv_open(\'' + shvE(String(r.ma).replace(/'/g, '')) + '\')"' : '') + '><td>' + shvE(r.ma) + '</td><td class="nm">' + shvE(r.ten) + '</td><td>' + shvE(r.hl) + '</td><td class="n">' + (r.ton === null ? '—' : shvN(r.ton)) + '</td>' + (hasCur ? '<td class="n">' + (r.cur === null ? '—' : shvN(r.cur)) + '</td><td class="n">' + (r.only ? '<span class="shv-new">mới</span>' : r.diff ? '<span class="' + (r.diff > 0 ? 'shv-pos">+' : 'shv-neg">') + shvN(r.diff) + '</span>' : (r.cur === null ? '' : '0')) + '</td>' : '') + '</tr>').join('') + '</tbody></table>' + (list.length > LIM ? '<div class="shv-m">Hiển thị ' + LIM + '/' + list.length + ' dòng — gõ tên để lọc</div>' : '') : '<div class="shv-m">Không có dòng nào.</div>';
 }
 function shv_open(ma) {
   if (typeof drugMap === 'undefined') return;
   const key = Object.keys(drugMap).find(x => normMa(drugMap[x].ma || x) === normMa(ma)); if (!key) return;
   selectDrug(key); const t = document.getElementById('tk-picker'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+/* ═══ Xuất ảnh PNG dạng bảng (dùng chung: Kiểm kê, Thẻ kho…) — cùng phong cách với ảnh Seduxen ═══ */
+function png_table(o) {
+  const W = o.W || 1100, PAD = 20, TW = W - PAD * 2, F = '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+  const NAVY = '#1e3a8a', INK = '#0f172a';
+  const n = o.rows.length, nc = o.heads.length;
+  const sum = o.pct.reduce((a, b) => a + b, 0), cw = o.pct.map(v => TW * v / sum);
+  const cx = i => PAD + cw.slice(0, i).reduce((a, b) => a + b, 0);
+  const fs = n > 120 ? 14 : n > 60 ? 15 : n > 28 ? 17 : 19, lh = fs + 6, padY = n > 60 ? 5 : 8;
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  const wrap = (t, maxW) => {
+    const out = []; let cur = '';
+    String(t == null ? '' : t).split(/\s+/).forEach(w => { const tt = cur ? cur + ' ' + w : w; if (c.measureText(tt).width > maxW && cur) { out.push(cur); cur = w; } else cur = tt; });
+    out.push(cur); return out;
+  };
+  const txt = v => (v && typeof v === 'object') ? String(v.t == null ? '' : v.t) : String(v == null ? '' : v);
+  c.font = `700 ${fs}px ${F}`;
+  const headLines = o.heads.map((h, i) => wrap(h, cw[i] - 14));
+  const headH = Math.max(...headLines.map(l => l.length)) * lh + 20;
+  c.font = `500 ${fs}px ${F}`;
+  const lines = o.rows.map(r => r.cells.map((v, i) => o.align[i] === 'l' ? wrap(txt(v), cw[i] - 16) : [txt(v)]));
+  const rowH = lines.map(ls => Math.max(...ls.map(l => l.length)) * lh + padY * 2);
+  const totH = o.total ? lh + padY * 2 + 4 : 0;
+  const cap = o.caption || [], capH = cap.length ? cap.length * (lh + 6) + 10 : 0;
+  const bodyH = headH + rowH.reduce((a, b) => a + b, 0) + totH;
+  const H = Math.ceil(PAD + capH + bodyH + PAD);
+  const SC = Math.max(1, Math.min(2, 15000 / H));
+  cv.width = Math.round(W * SC); cv.height = Math.round(H * SC); c.scale(SC, SC); c.textBaseline = 'middle';
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  let y = PAD;
+  if (cap.length) { c.textAlign = 'left'; cap.forEach((t, i) => { c.fillStyle = i ? INK : NAVY; c.font = `${i ? 600 : 800} ${fs + (i ? 1 : 3)}px ${F}`; c.fillText(t, PAD, y + (lh + 6) / 2); y += lh + 6; }); y += 10; }
+  const t0 = y;
+  c.fillStyle = NAVY; c.fillRect(PAD, y, TW, headH);
+  c.fillStyle = '#fff'; c.font = `700 ${fs}px ${F}`; c.textAlign = 'center';
+  o.heads.forEach((h, i) => { const ls = headLines[i], y0 = y + headH / 2 - (ls.length - 1) * lh / 2; ls.forEach((t, k) => c.fillText(t, cx(i) + cw[i] / 2, y0 + k * lh)); });
+  y += headH;
+  const al = (i, x0) => o.align[i] === 'l' ? [x0 + 8, 'left'] : o.align[i] === 'r' ? [x0 + cw[i] - 10, 'right'] : [x0 + cw[i] / 2, 'center'];
+  o.rows.forEach((r, ri) => {
+    const h = rowH[ri], my = y + h / 2;
+    c.fillStyle = r.bg || (ri % 2 ? '#eff6ff' : '#ffffff'); c.fillRect(PAD, y, TW, h);
+    (o.tint || []).forEach(i => { c.fillStyle = 'rgba(37,99,235,.07)'; c.fillRect(cx(i), y, cw[i], h); });
+    r.cells.forEach((v, i) => {
+      const [px, ta] = al(i, cx(i)); c.textAlign = ta;
+      const col = (v && typeof v === 'object' && v.c) || (o.colColor && o.colColor[i]) || INK;
+      const bold = (o.colBold && o.colBold[i]);
+      c.fillStyle = col; c.font = `${bold ? 800 : (o.align[i] === 'l' && i <= 2 ? 600 : 500)} ${bold ? fs + 2 : fs}px ${F}`;
+      const ls = lines[ri][i], y0 = my - (ls.length - 1) * lh / 2; ls.forEach((t, k) => c.fillText(t, px, y0 + k * lh));
+    });
+    y += h;
+  });
+  if (o.total) {
+    c.fillStyle = '#fde68a'; c.fillRect(PAD, y, TW, totH);
+    c.fillStyle = INK; c.font = `800 ${fs + 1}px ${F}`; c.textAlign = 'right'; c.fillText(o.total.label, cx(o.total.upto) - 12, y + totH / 2);
+    Object.keys(o.total.vals).forEach(i => { const [px, ta] = al(+i, cx(+i)); c.textAlign = ta; c.fillStyle = (o.colColor && o.colColor[i]) || INK; c.fillText(o.total.vals[i], px, y + totH / 2); });
+    y += totH;
+  }
+  c.strokeStyle = '#475a9a'; c.lineWidth = 1;
+  for (let i = 1; i < nc; i++) { c.beginPath(); c.moveTo(cx(i), t0); c.lineTo(cx(i), o.total && i < o.total.upto ? y - totH : y); c.stroke(); }
+  let yy = t0; [headH, ...rowH].forEach(h => { yy += h; c.beginPath(); c.moveTo(PAD, yy); c.lineTo(PAD + TW, yy); c.stroke(); });
+  c.strokeStyle = NAVY; c.lineWidth = 2; c.strokeRect(PAD, t0, TW, y - t0);
+  return new Promise(res => cv.toBlob(b => res(b ? { blob: b, fname: o.fname, label: o.label || '', url: URL.createObjectURL(b) } : null), 'image/png'));
+}
+
+/* ── Dữ liệu Sheet (Kiểm kê / Thẻ kho): xem trước & xuất ảnh PNG ── */
+function shv_calc(k) {
+  const S = SHV[k]; if (!S.data) return null;
+  const cur = shv_cur(), hasCur = Object.keys(cur).length > 0;
+  let rows = S.data.map(r => { const c = cur[normMa(r.ma)], t = parseFloat(r.ton) || 0; return { ma: r.ma, ten: r.ten, hl: r.hl, ton: t, cur: c ? c.ton : null, diff: c ? c.ton - t : null }; });
+  const keys = new Set(S.data.map(r => normMa(r.ma)));
+  if (hasCur) Object.keys(cur).forEach(m => { if (!keys.has(m)) rows.push({ ma: cur[m].ma, ten: cur[m].ten, hl: cur[m].hl, ton: null, cur: cur[m].ton, diff: null, only: 1 }); });
+  const list = rows.filter(r => (!S.q || (String(r.ma) + ' ' + r.ten).toLowerCase().includes(S.q)) && (S.f === 'all' || r.diff || r.only));
+  return { list, hasCur };
+}
+async function shv_png(k) {
+  const S = SHV[k], C = shv_calc(k);
+  if (!C || !C.list.length) { alert('Chưa có dữ liệu để xuất. Hãy chọn tháng trước.'); return; }
+  const btn = document.getElementById('shv-' + k + '-png'); if (btn) btn.disabled = true;
+  const withCur = C.hasCur && S.f === 'diff', R = '#dc2626', G = '#15803d';
+  const heads = ['Stt', 'Mã hàng', 'Tên thuốc', 'Hàm lượng', 'Tồn cuối tháng'].concat(withCur ? ['Hiện tại', 'Chênh lệch'] : []);
+  const rows = C.list.map((r, i) => ({ cells: [String(i + 1), r.ma, r.ten, r.hl, r.ton === null ? '—' : shvN(r.ton)].concat(withCur ? [r.cur === null ? '—' : shvN(r.cur), r.only ? { t: 'mới', c: '#b45309' } : (r.diff ? { t: (r.diff > 0 ? '+' : '') + shvN(r.diff), c: r.diff > 0 ? G : R } : '0')] : []) }));
+  const total = C.list.reduce((a, r) => a + (r.ton || 0), 0);
+  try {
+    const res = await png_table({
+      heads, rows, W: withCur ? 1180 : 1060,
+      pct: withCur ? [5, 13, 28, 15, 13, 13, 13] : [6, 16, 36, 20, 22],
+      align: withCur ? ['c', 'l', 'l', 'l', 'c', 'c', 'c'] : ['c', 'l', 'l', 'l', 'c'],
+      colColor: { 4: INK_BLACK(), 5: INK_BLACK() }, colBold: { 4: 1 }, tint: [4],
+      total: { label: 'Tổng cộng:', upto: 4, vals: { 4: shvN(total) } },
+      fname: (k === 'kk' ? 'Kiem_ke_' : 'Ton_kho_') + S.month + (S.f === 'diff' ? '_chenh_lech' : '') + '.png', label: 'Tồn cuối tháng ' + S.month
+    });
+    if (!res) { alert('Không tạo được ảnh!'); return; }
+    shv_pvClose(k); S.pv = res;
+    document.getElementById('shv-' + k + '-pvimg').src = res.url;
+    document.getElementById('shv-' + k + '-pvi').textContent = '👁️ ' + res.label + ' · ' + C.list.length + ' mặt hàng · ' + Math.round(res.blob.size / 1024) + ' KB';
+    const pv = document.getElementById('shv-' + k + '-pv'); pv.classList.remove('hidden'); pv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } finally { if (btn) btn.disabled = false; }
+}
+const INK_BLACK = () => '#0f172a';
+function shv_send(k) { const S = SHV[k]; if (S.pv) sed_pngDeliver(S.pv); }
+function shv_pvClose(k) {
+  const S = SHV[k]; if (!S) return;
+  if (S.pv && S.pv.url) URL.revokeObjectURL(S.pv.url); S.pv = null;
+  const pv = document.getElementById('shv-' + k + '-pv'); if (pv) pv.classList.add('hidden');
+}
+
+/* ── Thẻ kho của 1 mã hàng → ảnh PNG ── */
+async function tk_exportPNG() {
+  if (!selectedMa) { alert('Chọn mã hàng trước!'); return; }
+  const d = drugMap[selectedMa], ledger = d.ledger || [];
+  if (!ledger.length) { alert('Thẻ kho chưa có dòng nào.'); return; }
+  const bgOf = t => t === 'kk' ? '#f3f4f6' : t === 'nhapkho' ? '#ecfdf5' : t === 'phongmo' ? '#f5f0ff' : t === 'phongmo_nhap' ? '#eef0ff' : t === 'tutruc' ? '#fff7e6' : null;
+  const rows = ledger.map(r => ({ bg: bgOf(r.type), cells: [tk_isoToDisplay(r.date), r.noidung, r.nhap > 0 ? fmtQty(r.nhap) : '', r.xuat > 0 ? fmtQty(r.xuat) : '', fmtQtyAlways(r.ton), r.ghichu || ''] }));
+  const ma = d.ma || selectedMa;
+  const res = await png_table({
+    heads: ['Ngày tháng năm', 'Nội dung', 'Nhập', 'Xuất', 'Tồn', 'Ghi chú'], rows, W: 1100,
+    pct: [13, 31, 9, 9, 9, 29], align: ['c', 'l', 'c', 'c', 'c', 'l'],
+    colColor: { 2: '#15803d', 3: '#dc2626', 4: '#0f172a' }, colBold: { 2: 1, 3: 1, 4: 1 },
+    caption: ['THẺ KHO THUỐC GÂY NGHIỆN – HƯỚNG THẦN – TIỀN CHẤT', d.name + '  ·  Mã hàng: ' + ma + (d.hl ? '  ·  Hàm lượng: ' + d.hl : '')],
+    fname: 'The_kho_' + String(ma).replace(/[^a-zA-Z0-9]/g, '_') + '.png', label: d.name
+  });
+  if (!res) { alert('Không tạo được ảnh!'); return; }
+  sed_pngDeliver(res);
+}
+
 shv_mount();
 
 /* ═══ Sổ cơ số tủ trực: lịch sử ứng/trả (có ngày giờ) lưu trên Google Sheet, cơ số = tổng ứng − tổng trả ═══ */
