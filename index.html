@@ -9807,5 +9807,175 @@ html:not([data-skin]) #home .hm-g .hm-t .hm-b{font-size:12px!important;padding:1
 }
 @media(min-width:900px) and (max-width:1199px){html #home .hm-g{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 </style>
+<style id="file-unify">
+/* Vùng nạp file trùng ở màn con: ẩn (vẫn còn trong DOM để JS cũ chạy) và thay bằng thanh trạng thái */
+.fu-hide{display:none!important}
+.fu-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--s2);font-size:12.5px;font-weight:700;color:var(--t2)}
+.fu-bar .fu-st{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fu-bar.ok{background:var(--c2l);border-color:var(--c2);color:var(--c2d)}
+.fu-bar.ld{background:var(--c6l);border-color:var(--c6)}
+.fu-bar button{min-height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--border2);background:var(--surface);color:var(--t1);font:700 12px var(--f);cursor:pointer}
+</style>
+<script>
+/* ═══ Hợp nhất luồng nạp file: nạp 1 lần ở Trang chủ → mọi phân hệ dùng chung workbook (syncToTK/BBHV/Seduxen có sẵn) ═══ */
+(function () {
+  if (typeof HM_DZ === 'undefined' || typeof HM_LOAD === 'undefined') return;
+  var LABEL = { export: 'Xuất kho', import: 'Nhập / Trả', ton: 'Tồn đầu kỳ' }, bars = [];
+  function has(k) { var d = HM_LOAD.filter(function (x) { return x.k === k; })[0]; return !!(d && d.has()); }
+  function nameOf(dz) {
+    var fn = dz.querySelector('[id^="fn-"]'); var t = fn ? fn.textContent : '';
+    return typeof hm_cleanName === 'function' ? hm_cleanName(t) : t;
+  }
+  function refresh() {
+    bars.forEach(function (b) {
+      var on = has(b.k), ld = !on && typeof hm_ld !== 'undefined' && hm_ld[b.k] && Date.now() - hm_ld[b.k] < 90000;
+      b.el.className = 'fu-bar' + (on ? ' ok' : ld ? ' ld' : '');
+      b.st.textContent = on ? '✓ ' + LABEL[b.k] + ': ' + (nameOf(b.dz) || 'đã nạp') + ' — dùng chung từ Trang chủ'
+        : ld ? '⏳ Đang đọc file ' + LABEL[b.k] + '…' : LABEL[b.k] + ': chưa nạp — nạp 1 lần ở Trang chủ';
+      b.btn.textContent = on ? 'Thay file' : 'Chọn file';
+    });
+  }
+  Object.keys(HM_DZ).forEach(function (id) {
+    var dz = document.getElementById(id); if (!dz || dz.dataset.fu) return; dz.dataset.fu = 1;
+    var k = HM_DZ[id], el = document.createElement('div'), st = document.createElement('span'), btn = document.createElement('button');
+    st.className = 'fu-st'; btn.type = 'button';
+    btn.addEventListener('click', function () { if (typeof hm_choose === 'function') hm_choose(k); });   /* cùng 1 đường nạp của Trang chủ */
+    el.appendChild(st); el.appendChild(btn); dz.parentNode.insertBefore(el, dz); dz.classList.add('fu-hide');
+    bars.push({ k: k, dz: dz, el: el, st: st, btn: btn });
+    var fn = dz.querySelector('[id^="fn-"]');
+    if (fn) new MutationObserver(refresh).observe(fn, { childList: true, characterData: true, subtree: true, attributes: true });
+  });
+  if (typeof hm_pick === 'function') { var o = hm_pick; window.hm_pick = function () { var r = o.apply(this, arguments); refresh(); return r; }; }
+  refresh();
+})();
+</script>
+<style id="ui-redesign">
+/* ═══ UI REDESIGN LAYER (theo MASTER_PROMPT_UI_REDESIGN v2.0) — chỉ CSS, không đụng JS/ID/onclick ═══ */
+
+/* === 1. DESIGN TOKENS (alias lên token gốc để theme hue cũ vẫn chạy) === */
+:root{
+  --color-primary:var(--c1); --color-primary-hover:var(--c1d); --color-primary-light:var(--c1l);
+  --color-success:var(--c2); --color-warning:var(--c6); --color-danger:var(--c5); --color-info:var(--c1);
+  --color-surface:var(--bg); --color-surface-2:var(--surface); --color-surface-3:var(--s2);
+  --color-border:var(--border); --color-border-strong:var(--border2);
+  --color-text-primary:var(--t1); --color-text-secondary:var(--t2); --color-text-muted:var(--t3);
+  --font-family-body:var(--f); --font-family-mono:'DM Mono',ui-monospace,monospace;
+  --text-xs:clamp(10px,1.5vw,12px); --text-sm:clamp(12px,1.8vw,13px); --text-base:clamp(13px,2vw,14px); --text-md:clamp(15px,2.2vw,16px);
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-6:24px; --space-8:32px;
+  --radius-sm:6px; --radius-md:10px; --radius-lg:14px; --radius-xl:18px; --radius-full:9999px;
+  --shadow-sm:0 1px 2px rgba(13,27,64,.06),0 1px 3px rgba(13,27,64,.05);
+  --shadow-md:0 4px 12px rgba(13,27,64,.08),0 2px 4px rgba(13,27,64,.04);
+  --shadow-lg:0 12px 28px rgba(13,27,64,.12),0 4px 8px rgba(13,27,64,.05);
+  --shadow-focus:0 0 0 3px color-mix(in srgb,var(--c1) 28%,transparent);
+  --z-sticky:100; --z-drawer:500; --z-modal:900; --z-toast:1000;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+
+/* === 2. RESET & BASE === */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{text-rendering:optimizeLegibility;line-height:1.5}
+img,svg,video,canvas{max-width:100%}
+::selection{background:var(--color-primary-light);color:var(--color-text-primary)}
+*{scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:var(--border2);border-radius:var(--radius-full)}
+*::-webkit-scrollbar-track{background:transparent}
+
+/* === 3. LAYOUT === */
+.content-area{max-width:1440px;margin-inline:auto;width:100%}
+.screen,.app-panel{content-visibility:auto;contain-intrinsic-size:auto 600px}
+.screen.active,.app-panel.active,.screen.on{content-visibility:visible}
+
+/* === 4. NAVIGATION === */
+#topbar{box-shadow:var(--shadow-sm);padding-top:env(safe-area-inset-top,0px);height:calc(var(--topbar-h) + env(safe-area-inset-top,0px))}
+.inner-nav{box-shadow:var(--shadow-sm);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity}
+.inner-nav::-webkit-scrollbar{display:none}
+.inner-tab{scroll-snap-align:start;border-radius:var(--radius-md) var(--radius-md) 0 0;min-height:44px}
+.inner-tab:hover{background:var(--color-surface-3)}
+#drawer{box-shadow:var(--shadow-lg)}
+.dnav-btn{border-radius:0 var(--radius-md) var(--radius-md) 0;min-height:44px}
+.dnav-btn:hover{background:rgba(255,255,255,.08)}
+#drawer-overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(13,27,64,.55)}
+
+/* === 5. COMPONENTS === */
+.card{border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);transition:box-shadow .2s var(--ease)}
+.card:hover{box-shadow:var(--shadow-md)}
+.btn{border-radius:var(--radius-md);transition:transform .12s var(--ease),box-shadow .15s var(--ease),filter .15s var(--ease),background-color .15s var(--ease)}
+.btn:hover:not(:disabled){box-shadow:var(--shadow-md)}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.99);box-shadow:none}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.input,select.input,textarea.input,input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{
+  border-radius:var(--radius-md);transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.input:hover{border-color:var(--border2)}
+.input:focus,input:focus,select:focus,textarea:focus{border-color:var(--color-primary);box-shadow:var(--shadow-focus)}
+.field-label,.slabel{letter-spacing:.2px}
+.notice{border-radius:var(--radius-md)}
+.tag,.pb-badge,.drug-badge{border-radius:var(--radius-full)}
+.upload-zone,.upz{border-radius:var(--radius-lg);transition:background-color .2s var(--ease),border-color .2s var(--ease)}
+.upload-zone:hover,.upz:hover{border-color:var(--color-primary);background:var(--color-primary-light)}
+
+/* Bảng: header dính, zebra, hover (chỉ bảng nằm trong vùng cuộn) */
+.table-wrap{-webkit-overflow-scrolling:touch;border-radius:var(--radius-md)}
+.table-wrap table,.tkv-scroll table,.tsp-wrap table{border-collapse:separate;border-spacing:0}
+.table-wrap thead th,.tkv-scroll thead th,.tsp-wrap thead th{position:sticky;top:0;z-index:var(--z-sticky)}
+.table-wrap tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--s2) 70%,transparent)}
+.table-wrap tbody tr:hover td{background:var(--color-primary-light)}
+.table-wrap td,.table-wrap th{padding-block:9px}
+
+/* Modal / bottom sheet */
+.pb-ov,#theme-ov{backdrop-filter:none!important}
+.pb-modal,.pb-sheet{box-shadow:var(--shadow-lg)}
+.pb-toast{box-shadow:var(--shadow-lg);border-radius:var(--radius-md)}
+
+/* === 6. ACCESSIBILITY (WCAG 2.1 AA) === */
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px;border-radius:var(--radius-sm)}
+.input:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
+button,[onclick],.dnav-btn,.inner-tab{touch-action:manipulation}
+
+/* === 7. DARK MODE (khai báo sẵn — bật bằng <html data-theme="dark">) === */
+[data-theme="dark"]{
+  --bg:#0f172a; --surface:#1e293b; --s2:#273449; --border:#334155; --border2:#475569;
+  --t1:#f1f5f9; --t2:#cbd5e1; --t3:#94a3b8;
+  --c1l:#1e3a8a; --c2l:#064e3b; --c3l:#7c2d12; --c4l:#4c1d95; --c5l:#7f1d1d; --c6l:#78350f;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow-md:0 4px 12px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+[data-theme="dark"] #topbar,[data-theme="dark"] .inner-nav{background:rgba(30,41,59,.97)}
+
+/* === 8. MEDIA QUERIES === */
+@media (max-width:768px){
+  .btn,.dq-btn,.pb-btn,.tk-pk-btn{min-height:44px}
+  .input,select,textarea,input[type=text],input[type=number],input[type=date],input[type=search]{min-height:44px;font-size:16px} /* 16px chặn iOS tự zoom khi focus */
+  .card{border-radius:var(--radius-md)}
+  .table-wrap{position:relative}
+  .table-wrap:after{content:"";position:sticky;right:0;top:0;display:block;float:right;width:24px;height:100%;margin-top:-100%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(13,27,64,.08))}
+  .prev-scroll{-webkit-overflow-scrolling:touch}
+}
+@media (min-width:1024px){
+  .card{border-radius:var(--radius-xl)}
+}
+@media (hover:none){
+  .card:hover{box-shadow:var(--shadow-sm)}
+  .btn:hover:not(:disabled){box-shadow:none}
+}
+
+/* === 9. ANIMATIONS === */
+@keyframes ui-rise{from{opacity:0;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
+.app-panel.active>.screen.active,.screen.on{animation:ui-rise .22s var(--ease) both}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media (prefers-contrast:high){
+  :root{--border:#94a3b8;--border2:#64748b;--t2:#334155;--t3:#475569}
+}
+
+/* === 10. PRINT (giữ nguyên bố cục phiếu A4 của app) === */
+@media print{
+  #topbar,#drawer,#drawer-overlay,.inner-nav,#ham-btn,.pb-fab{display:none!important}
+  .card,.btn{box-shadow:none!important}
+  .screen,.app-panel{content-visibility:visible!important;animation:none!important}
+}
+</style>
 </body>
 </html>
