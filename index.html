@@ -3568,12 +3568,12 @@ function tkValidateTon(fromUser) {
   if (tonSource !== 'sheet' || !cloudConfigured() || !start || !sel.dataset.loaded) { hide(); return; }
   const exp = prevMonthKey(start.slice(0, 7));
   const vals = [...sel.options].map(o => o.value).filter(Boolean);
-  [...sel.options].forEach(o => { if (o.value) o.textContent = 'Tồn cuối tháng ' + o.value + (o.value === exp ? '  ⭐ khớp dữ liệu' : ''); });
+  [...sel.options].forEach(o => { if (o.value) o.textContent = 'Tồn cuối tháng ' + fmtYM(o.value) + (o.value === exp ? '  ⭐ khớp dữ liệu' : ''); });
   const sm = fmtYM(start.slice(0, 7));
   const note = start.slice(8, 10) !== '01' ? ' Lưu ý: dữ liệu bắt đầu từ ngày ' + start.slice(8, 10) + '/' + sm + ' (không phải ngày 1) nên có thể thiếu biến động các ngày đầu tháng.' : '';
   if (fromUser && !sel.value) { hide(); return; }
   if (fromUser && sel.value && sel.value !== exp) {
-    show('Tab ' + sel.value + ' không khớp: dữ liệu bắt đầu từ ' + sm + ' nên cần tồn cuối tháng ' + exp + '. Nếu xử lý tiếp, app sẽ KHÔNG dùng tab này.', 'orange');
+    show('Tab ' + fmtYM(sel.value) + ' không khớp: dữ liệu bắt đầu từ ' + sm + ' nên cần tồn cuối tháng ' + fmtYM(exp) + '. Nếu xử lý tiếp, app sẽ KHÔNG dùng tab này.', 'orange');
     return;
   }
   if (vals.includes(exp)) {
@@ -3604,7 +3604,7 @@ async function cloudPreviewMonth() {
     if (sel.value !== mk) return;
     if (!d.found) { box.innerHTML = '<div class="tsp-msg">⚠️ Không tìm thấy tab ' + tspEsc(mk) + '.</div>'; return; }
     const total = d.rows.reduce((a, r) => a + (parseFloat(r.ton) || 0), 0);
-    box.innerHTML = '<div class="tsp-head"><span>📄 Tab <b>' + tspEsc(mk) + '</b></span><span>' + d.rows.length + ' mặt hàng · Tổng tồn ' + total.toLocaleString('vi-VN') + '</span></div>' +
+    box.innerHTML = '<div class="tsp-head"><span>📄 Tab <b>' + tspEsc(fmtYM(mk)) + '</b></span><span>' + d.rows.length + ' mặt hàng · Tổng tồn ' + total.toLocaleString('vi-VN') + '</span></div>' +
       '<div class="tsp-wrap"><table class="tsp-tbl"><thead><tr><th class="rn">1</th><th>A · Mã hàng</th><th>B · Tên thuốc</th><th>C · HL</th><th class="num">D · Tồn</th></tr></thead><tbody>' +
       d.rows.map((r, i) => '<tr><td class="rn">' + (i + 2) + '</td><td class="ma">' + tspEsc(r.ma) + '</td><td class="nm">' + tspEsc(r.ten) + '</td><td>' + tspEsc(r.hl) + '</td><td class="num">' + (parseFloat(r.ton) || 0).toLocaleString('vi-VN') + '</td></tr>').join('') +
       '</tbody></table></div>';
@@ -3622,7 +3622,7 @@ async function cloudRefreshMonths() {
   try {
     const months = (await cloudCall({ action: 'list' })).months || [];
     sel.innerHTML = '<option value="">— Chọn tháng (' + months.length + ' tháng đã lưu) —</option>' +
-      months.slice().reverse().map(m => '<option value="' + m + '">Tồn cuối tháng ' + m + '</option>').join('');
+      months.slice().reverse().map(m => '<option value="' + m + '">Tồn cuối tháng ' + fmtYM(m) + '</option>').join('');
     if (keep && months.includes(keep)) sel.value = keep;
     sel.dataset.loaded = '1';
     cloudPreviewMonth();
@@ -5955,7 +5955,7 @@ function processData(){
       const needTon=dataStart?prevMonthKey(dataStart.slice(0,7)):'';
       if(cloudMonth && needTon && cloudMonth!==needTon){
         // Tab tồn không khớp tháng của dữ liệu → KHÔNG dùng
-        setCloudStatus('Tab '+cloudMonth+' không khớp: dữ liệu bắt đầu từ '+fmtYM(dataStart.slice(0,7))+' nên cần tồn cuối tháng '+needTon+'. App không dùng tab này — hãy nhập tay, hoặc quay lại chọn tab '+needTon+' (nếu đã lưu trên Google Sheet).','orange');
+        setCloudStatus('Tab '+fmtYM(cloudMonth)+' không khớp: dữ liệu bắt đầu từ '+fmtYM(dataStart.slice(0,7))+' nên cần tồn cuối tháng '+fmtYM(needTon)+'. App không dùng tab này — hãy nhập tay, hoặc quay lại chọn tab '+fmtYM(needTon)+' (nếu đã lưu trên Google Sheet).','orange');
         buildTonInputScreen(); goScreen('sc-ton');
       } else if(cloudMonth){
         // Lấy tồn đầu kỳ từ tab tháng đã chọn trên Google Sheet
@@ -8025,7 +8025,7 @@ function sdb_excel() {
   const { list } = sdbVisible(); if (!list.length) { alert('Chưa có dữ liệu để xuất.'); return; }
   const aoa = [['Tháng', 'Khoa phòng', 'Xuất', 'Trả', 'Vỏ', 'Đã nộp BB', 'Ngày nộp', 'Ghi chú']].concat(list.map(r => [r.month, r.dept, r.xuat, r.tra, r.vo, r.nop ? 'Đã nộp' : 'Chưa nộp', sdbDmy(r.date), r.note]));
   const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 9 }, { wch: 34 }, { wch: 8 }, { wch: 8 }, { wch: 8 }, { wch: 12 }, { wch: 12 }, { wch: 28 }];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Nộp BB Seduxen'); XLSX.writeFile(wb, 'NopBB_Seduxen_' + SDB.month + '.xlsx');
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Nộp BB Seduxen'); XLSX.writeFile(wb, 'NopBB_Seduxen_' + String(SDB.month).replace(/^(\d{4})-(\d{2})$/, '$2-$1') + '.xlsx');
 }
 
 /* ═══ colCtl: chip ẩn/hiện cột + header dính + sắp xếp (tùy chọn) cho bảng bất kỳ ═══ */
@@ -8388,7 +8388,7 @@ async function shv_months(k, force) {
   try {
     const months = ((await cloudCall({ action: 'list' })).months || []).slice().sort().reverse();
     S.months = months;
-    sel.innerHTML = months.length ? months.map(m => '<option value="' + m + '">Tồn cuối tháng ' + m + '</option>').join('') : '<option value="">(chưa có tháng nào)</option>';
+    sel.innerHTML = months.length ? months.map(m => '<option value="' + m + '">Tồn cuối tháng ' + fmtYM(m) + '</option>').join('') : '<option value="">(chưa có tháng nào)</option>';
     document.getElementById('shv-' + k + '-st').textContent = months.length + ' tháng đã lưu';
     if (!months.length) { shv_msg(k, 'Google Sheet chưa lưu tháng nào.'); return; }
     if (!S.month || !months.includes(S.month)) S.month = months[0];
@@ -8414,7 +8414,7 @@ function shv_render(k) {
   if (hasCur) Object.keys(cur).forEach(m => { if (!sheetKeys.has(m)) rows.push({ ma: cur[m].ma, ten: cur[m].ten, hl: cur[m].hl, ton: null, cur: cur[m].ton, diff: null, only: 1 }); });
   const total = rows.reduce((a, r) => a + (r.ton || 0), 0), nd = rows.filter(r => r.diff || r.only).length;
   let list = rows.filter(r => (!S.q || (String(r.ma) + ' ' + r.ten).toLowerCase().includes(S.q)) && (S.f === 'all' || r.diff || r.only));
-  document.getElementById('shv-' + k + '-sum').innerHTML = '📄 Tab <b>' + shvE(S.month) + '</b> · <b>' + S.data.length + '</b> mặt hàng · Tổng tồn <b>' + shvN(total) + '</b>' + (hasCur ? ' · <b style="color:' + (nd ? '#dc2626' : '#15803d') + '">' + nd + '</b> mặt hàng lệch so với số liệu đang xử lý' : '');
+  document.getElementById('shv-' + k + '-sum').innerHTML = '📄 Tab <b>' + shvE(fmtYM(S.month)) + '</b> · <b>' + S.data.length + '</b> mặt hàng · Tổng tồn <b>' + shvN(total) + '</b>' + (hasCur ? ' · <b style="color:' + (nd ? '#dc2626' : '#15803d') + '">' + nd + '</b> mặt hàng lệch so với số liệu đang xử lý' : '');
   const LIM = 300, shown = list.slice(0, LIM);
   document.getElementById('shv-' + k + '-w').innerHTML = shown.length ? '<table class="shv-t ' + (hasCur ? 'c6' : 'c4') + '"><thead><tr><th>Mã</th><th>Tên thuốc</th><th>HL</th><th class="n">Tồn Sheet</th>' + (hasCur ? '<th class="n">Hiện tại</th><th class="n">Lệch</th>' : '') + '</tr></thead><tbody>' + shown.map(r => '<tr' + (k === 'tk' ? ' class="go" onclick="shv_open(\'' + shvE(String(r.ma).replace(/'/g, '')) + '\')"' : '') + '><td>' + shvE(r.ma) + '</td><td class="nm">' + shvE(r.ten) + '</td><td>' + shvE(r.hl) + '</td><td class="n">' + (r.ton === null ? '—' : shvN(r.ton)) + '</td>' + (hasCur ? '<td class="n">' + (r.cur === null ? '—' : shvN(r.cur)) + '</td><td class="n">' + (r.only ? '<span class="shv-new">mới</span>' : r.diff ? '<span class="' + (r.diff > 0 ? 'shv-pos">+' : 'shv-neg">') + shvN(r.diff) + '</span>' : (r.cur === null ? '' : '0')) + '</td>' : '') + '</tr>').join('') + '</tbody></table>' + (list.length > LIM ? '<div class="shv-m">Hiển thị ' + LIM + '/' + list.length + ' dòng — gõ tên để lọc</div>' : '') : '<div class="shv-m">Không có dòng nào.</div>';
 }
@@ -8535,7 +8535,7 @@ async function shv_png(k, auto) {
       align: withCur ? ['c', 'l', 'l', 'l', 'c', 'c', 'c'] : ['c', 'l', 'l', 'l', 'c'],
       colColor: { 4: INK_BLACK(), 5: INK_BLACK() }, colBold: { 4: 1 }, tint: [4],
       total: { label: 'Tổng cộng:', upto: 4, vals: { 4: shvN(total) } },
-      fname: (k === 'kk' ? 'Kiem_ke_' : 'Ton_kho_') + S.month + (S.f === 'diff' ? '_chenh_lech' : '') + '.png', label: 'Tồn cuối tháng ' + S.month, title: (k === 'kk' ? 'Biên bản kiểm kê tồn kho tháng ' : 'Tồn kho tháng ') + S.month
+      fname: (k === 'kk' ? 'Kiem_ke_' : 'Ton_kho_') + fmtYM(S.month).replace('/', '-') + (S.f === 'diff' ? '_chenh_lech' : '') + '.png', label: 'Tồn cuối tháng ' + fmtYM(S.month), title: (k === 'kk' ? 'Biên bản kiểm kê tồn kho tháng ' : 'Tồn kho tháng ') + fmtYM(S.month)
     });
     if (!res) { alert('Không tạo được ảnh!'); return; }
     shv_pvClose(k); S.pv = res;
