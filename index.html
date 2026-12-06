@@ -3095,6 +3095,16 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
     </div>
     <div class="card-p" style="display:flex;flex-direction:column;gap:14px">
 
+      <div style="font-weight:700;font-size:13px">🔤 Paragraph — Tiêu đề phần mở đầu</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label class="field-label">Spacing Before (pt)</label>
+          <input class="input" id="cfg-title-before" type="number" step="0.5" min="0" max="60"></div>
+        <div class="field"><label class="field-label">Spacing After (pt)</label>
+          <input class="input" id="cfg-title-after" type="number" step="0.5" min="0" max="60"></div>
+      </div>
+
+      <div style="height:1px;background:#e5e7eb"></div>
+
       <div style="font-weight:700;font-size:13px">📋 Paragraph — Bảng huỷ bao bì</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div class="field"><label class="field-label">Cỡ chữ (pt)</label>
@@ -3132,6 +3142,16 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
             <option value="right">Right</option></select></div>
         <div class="field"><label class="field-label">Spacing After (pt)</label>
           <input class="input" id="cfg-sign-tab-after" type="number" step="0.5" min="0" max="30"></div>
+      </div>
+
+      <div style="height:1px;background:#e5e7eb"></div>
+
+      <div style="font-weight:700;font-size:13px">🖊️ Khoảng trống ký tên</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field"><label class="field-label">Cột trái — Thành viên HĐ (pt)</label>
+          <input class="input" id="cfg-sign-gap-left" type="number" step="1" min="0" max="120"></div>
+        <div class="field"><label class="field-label">Cột phải — Chủ tịch HĐ (pt)</label>
+          <input class="input" id="cfg-sign-gap-right" type="number" step="1" min="0" max="120"></div>
       </div>
     </div>
   </div>
@@ -3290,6 +3310,11 @@ const DEFAULTS = {
   signTabAlign: 'center',
   signTabPos: 12.96,
   signTabSpaceAfter: 2,
+  // Tiêu đề phần mở đầu (pt) & khoảng trống ký (pt)
+  titleSpaceBefore: 12,
+  titleSpaceAfter: 8,
+  signGapLeft: 30,
+  signGapRight: 30,
   // Lưu tồn kho lên Google Sheet (Apps Script Web App)
   cloudUrl: '',
   cloudToken: '',
@@ -3387,6 +3412,8 @@ function populateSettingsUI() {
   set('cfg-sign-tab-pos', CFG.signTabPos);
   set('cfg-sign-tab-align', CFG.signTabAlign);
   set('cfg-sign-tab-after', CFG.signTabSpaceAfter);
+  set('cfg-title-before', CFG.titleSpaceBefore); set('cfg-title-after', CFG.titleSpaceAfter);
+  set('cfg-sign-gap-left', CFG.signGapLeft); set('cfg-sign-gap-right', CFG.signGapRight);
   set('cfg-cloud-url', CFG.cloudUrl || '');
   set('cfg-cloud-token', CFG.cloudToken || '');
   updateMapPreview();
@@ -3441,6 +3468,10 @@ function saveSettings() {
     signTabPos: num('cfg-sign-tab-pos', DEFAULTS.signTabPos),
     signTabAlign: get('cfg-sign-tab-align') || DEFAULTS.signTabAlign,
     signTabSpaceAfter: num('cfg-sign-tab-after', DEFAULTS.signTabSpaceAfter),
+    titleSpaceBefore: num('cfg-title-before', DEFAULTS.titleSpaceBefore),
+    titleSpaceAfter: num('cfg-title-after', DEFAULTS.titleSpaceAfter),
+    signGapLeft: num('cfg-sign-gap-left', DEFAULTS.signGapLeft),
+    signGapRight: num('cfg-sign-gap-right', DEFAULTS.signGapRight),
     cloudUrl: get('cfg-cloud-url').trim(),
     cloudToken: get('cfg-cloud-token').trim(),
   };
@@ -4819,7 +4850,7 @@ async function createDocxFile(rows,total,dateFrom,dateTo){
       TcN([P([T('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',{bold:true})],{alignment:AlignmentType.CENTER,spacing:{before:0,after:0}}),P([T('Độc lập – Tự do – Hạnh phúc',{bold:true})],{alignment:AlignmentType.CENTER,spacing:{before:0,after:0}}),P([T('─────────────────────────',{size:18})],{alignment:AlignmentType.CENTER,spacing:{before:0,after:0}})],CW-hw),
     ]})]})
     );
-    children.push(P([T('BIÊN BẢN HỦY BAO BÌ TIẾP XÚC TRỰC TIẾP VỚI THUỐC GÂY NGHIỆN (TẤT CẢ ĐƯỜNG DÙNG), THUỐC HƯỚNG THẦN, THUỐC TIỀN CHẤT (CHỈ THUỐC ĐƯỜNG TIÊM)',{bold:true})],{alignment:AlignmentType.CENTER,spacing:{before:240,after:160}}));
+    children.push(P([T('BIÊN BẢN HỦY BAO BÌ TIẾP XÚC TRỰC TIẾP VỚI THUỐC GÂY NGHIỆN (TẤT CẢ ĐƯỜNG DÙNG), THUỐC HƯỚNG THẦN, THUỐC TIỀN CHẤT (CHỈ THUỐC ĐƯỜNG TIÊM)',{bold:true})],{alignment:AlignmentType.CENTER,spacing:{before:Math.round((isNaN(parseFloat(CFG.titleSpaceBefore))?12:parseFloat(CFG.titleSpaceBefore))*20),after:Math.round((isNaN(parseFloat(CFG.titleSpaceAfter))?8:parseFloat(CFG.titleSpaceAfter))*20)}}));
     children.push(P([T(`Vào ngày ${parseInt(hD)} tháng ${parseInt(hM)} năm ${hY}, tại ${(CFG&&CFG.khoTen||'Kho thuốc nội trú').toLowerCase()}`)],{spacing:{before:0,after:0}}));
     children.push(P([T('Hội đồng hủy bao bì gồm:')],{spacing:{before:0,after:0}}));
     // Member list — bullet dash format matching the new reference template
@@ -4876,9 +4907,10 @@ async function createDocxFile(rows,total,dateFrom,dateTo){
     children.push(P([T(`Tổng cộng: ${total.toLocaleString('vi-VN')} bao bì${total>0?' ('+totalWords+' bao bì)':''}.`)],{spacing:{before:120,after:0}}));
     children.push(P([T(`Phương pháp hủy: ${CFG&&CFG.destroyMethod||'Đập vỡ vụn từng bao bì, phân loại và xử lý theo quy trình xử lý rác thải y tế của bệnh viện.'}`)],{spacing:{before:0,after:0}}));
     const sw1=Math.round(CW*0.62),sw2=CW-sw1;
+    const gapL=Math.round(_n(CFG.signGapLeft,30)*20), gapR=Math.round(_n(CFG.signGapRight,30)*20);
     children.push(new Table({width:{size:CW,type:WidthType.DXA},columnWidths:[sw1,sw2],layout:TableLayoutType.FIXED,rows:[new TableRow({children:[
-      TcN([P([T('Thành viên Hội đồng hủy bao bì',{bold:true})],{alignment:AlignmentType.CENTER}),P([T('(Ký và ghi họ tên)',{italics:true})],{alignment:AlignmentType.CENTER}),P([T('')],{spacing:{before:800,after:0}})],sw1),
-      TcN([P([T('Chủ tịch hội đồng',{bold:true})],{alignment:AlignmentType.CENTER}),P([T('')],{spacing:{before:800,after:0}})],sw2),
+      TcN([P([T('Thành viên Hội đồng hủy bao bì',{bold:true})],{alignment:AlignmentType.CENTER}),P([T('(Ký và ghi họ tên)',{italics:true})],{alignment:AlignmentType.CENTER}),P([T('')],{spacing:{before:gapL,after:0}})],sw1),
+      TcN([P([T('Chủ tịch hội đồng',{bold:true})],{alignment:AlignmentType.CENTER}),P([T('')],{spacing:{before:gapR,after:0}})],sw2),
     ]})]})
     );
     // Dòng chức danh + họ tên người ký: 1 Tab stop (vị trí / kiểu căn theo Cài đặt)
