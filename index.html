@@ -2182,7 +2182,7 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
       <div class="field">
         <label class="field-label">🔍 Lọc theo khoa phòng</label>
         <div style="position:relative">
-          <input type="search" id="sed-dept-search" class="input" style="padding-right:40px" placeholder="Gõ tên khoa (không cần dấu). Nhiều khoa: ngăn bằng dấu phẩy" autocomplete="off" oninput="sed_applyFilter()" onchange="sed_applyFilter()" onkeyup="sed_applyFilter()" onsearch="sed_applyFilter()" oncompositionend="sed_applyFilter()">
+          <input type="search" id="sed-dept-search" class="input" style="padding-right:40px" placeholder="Tên khoa (nhiều khoa: ngăn bằng ,)" autocomplete="off" oninput="sed_applyFilter()" onchange="sed_applyFilter()" onkeyup="sed_applyFilter()" onsearch="sed_applyFilter()" oncompositionend="sed_applyFilter()">
           <button type="button" id="sed-dept-clear" onclick="sed_clearFilter()" title="Xoá lọc" aria-label="Xoá lọc" style="display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#e2e8f0;color:#475569;font-size:14px;cursor:pointer;align-items:center;justify-content:center">✕</button>
         </div>
         <div id="sed-filter-info" style="font-size:11.5px;color:var(--t2);margin-top:4px"></div>
@@ -4588,7 +4588,14 @@ function renderDateChips(selSet){
     const chip=document.createElement('div');
     chip.className='date-chip'+(g.some(isWeekend)?' weekend':'')+((selSet&&selSet.has(idx))?' selected':'');
     chip.dataset.groupIdx=idx;
-    const lbl=g.length>1?`${bbhv_isoToDisplay(g[0])} → ${bbhv_isoToDisplay(g[g.length-1])} (${g._m?g.length+' ngày':getDayName(g[0])+' – '+getDayName(g[g.length-1])})`:`${bbhv_isoToDisplay(g[0])} (${getDayName(g[0])})`;
+    const dm=iso=>{const a=iso.split('-');return a[2]+'/'+a[1];};
+    const sd=iso=>{const n=getDayName(iso);return n==='Chủ nhật'?'CN':n.replace('Thứ ','T');};
+    const sameMonth=g[0].slice(0,7)===g[g.length-1].slice(0,7);
+    let lbl;
+    if(g.length===1) lbl=dm(g[0])+' · '+sd(g[0]);
+    else if(g._m) lbl=dm(g[0])+'→'+dm(g[g.length-1])+' · '+g.length+' ngày';
+    else lbl=(sameMonth?g[0].split('-')[2]:dm(g[0]))+'→'+dm(g[g.length-1])+' · '+sd(g[0])+'–'+sd(g[g.length-1]);
+    chip.title=g.map(bbhv_isoToDisplay).join(', ');
     chip.textContent=(g._m?'🔗 ':'')+lbl;
     chip.addEventListener('click',()=>{
       chip.classList.toggle('selected');
@@ -10191,6 +10198,60 @@ table.shv-t td.nm{min-width:0}
     max-height:calc(100dvh - 190px);overflow:auto;padding-right:4px}
   :is(#app-bbhv,#app-tk) #tab-seduxen #sed-sec-data.on>.cat-card{grid-column:1}
 }
+</style>
+<style id="ui-unify">
+/* ═══ THỐNG NHẤT CỠ CHỮ / NÚT / Ô NHẬP CHO MỌI TAB — chỉ CSS, không đụng JS, ID, onclick ═══
+   Thang chữ: tiêu đề thẻ 14 · nội dung 13 · nhãn 12 · phụ 11.5 · ô nhập 14 (16 trên cảm ứng để iOS không zoom) */
+:root{--u-title:14px;--u-body:13px;--u-label:12px;--u-small:11.5px;--u-input:14px;--u-h:40px;--u-h-sm:32px}
+@media (pointer:coarse){:root{--u-input:16px}}
+
+/* Nhãn & tiêu đề phần */
+html body .slabel{font-size:var(--u-label)!important;letter-spacing:.3px}
+html body .field-label,html body .flabel,html body .pb-fld>span{font-size:var(--u-label)!important;font-weight:700}
+html body .cat-title,html body .upz-title{font-size:var(--u-title)!important;font-weight:800}
+html body .cat-sub,html body .upz-hint,html body .upz-fn,html body .chip-count{font-size:var(--u-small)!important}
+html body .notice{font-size:var(--u-label)!important;line-height:1.5}
+html body .hero-eye{font-size:10px!important}
+html body .hero-title{font-size:19px!important}
+html body .hero-sub{font-size:var(--u-label)!important}
+
+/* Ô nhập: cùng cỡ chữ, cùng chiều cao — ngày, tháng, chữ, số, chọn */
+html body .input,html body select.input,html body input[type=date],html body input[type=month],
+html body input[type=search],html body input[type=text],html body input[type=number],html body select{
+  font-size:var(--u-input)!important;font-weight:600;height:var(--u-h);min-height:var(--u-h)!important;padding-top:0;padding-bottom:0;font-variant-numeric:tabular-nums}
+html body textarea,html body textarea.input{font-size:var(--u-input)!important}
+html body input[type=date]::-webkit-datetime-edit,html body input[type=month]::-webkit-datetime-edit{font-size:inherit}
+
+/* Nút: 2 cỡ duy nhất — thường 40px, nhỏ 32px */
+html body .btn,html body .pb-btn,html body #app-pb .pbd .pb-btn{font-size:var(--u-body)!important;min-height:var(--u-h)!important;height:var(--u-h)}
+html body .btn-sm,html body .dq-btn,html body .tk-pk-btn,html body .fu-bar button{font-size:var(--u-label)!important;font-weight:700;height:var(--u-h-sm)!important;min-height:var(--u-h-sm)!important;padding:0 12px}
+@media (pointer:coarse){html body .btn-sm,html body .dq-btn,html body .tk-pk-btn,html body .fu-bar button{height:36px!important;min-height:36px!important}}
+html body .fu-bar{font-size:var(--u-label)!important}
+
+/* Hàng ngày: 2 ô cùng chiều rộng */
+html body .date-pair,html body .dpair{gap:10px}
+
+/* Thanh nút chip (Biên Bản): gọn 1 hàng, Gộp vừa phải, Tách lại rõ chữ */
+html body .chip-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+html body .chip-actions .btn{width:auto!important;flex:0 0 auto;padding:0 11px}
+html body .chip-actions .chip-count{margin-left:auto}
+html body #btn-merge-chips{background:var(--c1)!important;background-image:none!important;color:#fff!important;border:0!important;box-shadow:none!important;font-weight:800}
+html body #btn-merge-chips:active{filter:brightness(.92)}
+html body #btn-reset-chips{background:#fff!important;color:var(--c1)!important;border:1.5px solid var(--c1)!important;font-weight:800;box-shadow:none!important}
+
+/* Chip ngày: lưới nhiều cột, nhãn ngắn, thấy hết 13–15 nút không phải cuộn */
+html body .chip-bar{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;padding:8px;max-height:none!important;overflow:visible!important;align-content:start;min-height:0!important}
+html body .date-chip{font-size:var(--u-label)!important;font-weight:700;padding:7px 4px!important;min-height:32px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;border-radius:10px!important;font-variant-numeric:tabular-nums;line-height:1.2}
+
+/* Bảng & số liệu: cùng cỡ ở mọi tab */
+html body table th{font-size:var(--u-label)}
+html body table td{font-variant-numeric:tabular-nums}
+html body #sed-preview-table{font-size:var(--u-body)}
+html body #sed-preview-table thead th{font-size:var(--u-label)}
+html body #sed-preview-table td.g,html body #sed-preview-table td.d{font-size:var(--u-body)}
+html body #sed-preview-table td.n{font-size:14px}
+html body #sed-preview-table tr.sed-tot td{font-size:14px}
+html body .sed-steps button{font-size:var(--u-body)}
 </style>
 </body>
 </html>
