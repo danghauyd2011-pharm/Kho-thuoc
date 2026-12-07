@@ -10410,5 +10410,83 @@ html body .sed-steps button{font-size:var(--u-body)}
   },700);
 })();
 </script>
+<style id="bb-tk-redesign">
+/* ═══ Biên Bản: bỏ "Dữ liệu sẵn sàng" · khoảng ngày dạng 1 thanh gọn đẹp ═══ */
+#bb-data-status{display:none!important}
+#tab-bien-ban #daily-content .date-pair{display:flex!important;align-items:stretch;gap:0;padding:4px;margin-bottom:10px!important;background:linear-gradient(135deg,#f3f7ff,#eefaf5);border:1.5px solid var(--border);border-radius:16px;box-shadow:inset 0 1px 0 #fff}
+#tab-bien-ban #daily-content .date-pair .field{flex:1 1 0;min-width:0;position:relative;margin:0;padding:6px 12px 4px;display:flex;flex-direction:column;gap:0}
+#tab-bien-ban #daily-content .date-pair .field+.field{border-left:1.5px dashed rgba(100,116,139,.35)}
+#tab-bien-ban #daily-content .date-pair .field:first-child::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:#fff;border:1.5px solid var(--border);color:var(--t2);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2}
+#tab-bien-ban #daily-content .date-pair .field-label{font-size:10.5px!important;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--t3,#8a94ab);margin:0}
+#tab-bien-ban #daily-content .date-pair .input{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;height:30px!important;min-height:0!important;width:100%;min-width:0;font-size:15px!important;font-weight:800;color:var(--t1);text-align:left}
+#tab-bien-ban #daily-content .date-pair .input:focus{outline:0}
+#tab-bien-ban #daily-content .date-pair .field:focus-within{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(30,63,156,.12)}
+
+/* ═══ Thẻ Kho: 3 ô bấm nhanh (Kiểm kê · Báo cáo XNT · Cơ số tủ trực) ═══ */
+.tk-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tk-q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:14px;border:1.5px solid;font:800 11.5px/1.2 inherit;font-family:inherit;cursor:pointer;text-align:center;transition:transform .12s,box-shadow .12s}
+.tk-q:active{transform:scale(.97)}
+.tk-q .tq-i{font-size:20px;line-height:1}
+.tk-q-g{background:#effaf4;border-color:#b9e6cf;color:#0f7a4f}
+.tk-q-b{background:#eef4ff;border-color:#c3d6fb;color:#1d4ed8}
+.tk-q-o{background:#fff6ec;border-color:#fbd5ac;color:#c2570c}
+.tk-q:hover{box-shadow:0 4px 12px rgba(13,27,64,.12)}
+
+/* ═══ Bảng thẻ kho xem trước: cột sát nhau, kẻ ô rõ để chép không nhầm dòng ═══ */
+.tkv-table td,.tkv-table th{border-bottom:1px solid #dfe5f2;border-right:1px solid #edf0f7}
+.tkv-table td:last-child,.tkv-table th:last-child{border-right:0}
+.tkv-table td.c-n{text-align:right;font-variant-numeric:tabular-nums}
+.tkv-table tbody tr:hover td{box-shadow:inset 0 0 0 999px rgba(250,204,21,.20)}
+
+@media (min-width:900px){
+  .tk-quick{grid-template-columns:repeat(3,auto);justify-content:start;gap:8px}
+  .tk-q{flex-direction:row;gap:8px;padding:0 16px;height:36px;font-size:12.5px}
+  .tk-q .tq-i{font-size:16px}
+
+  /* Chọn thuốc (trái, dính) · Thẻ kho xem trước (phải) */
+  body #app-tk #sc-the-kho.screen.active{grid-template-columns:290px minmax(0,1fr);gap:8px 14px;align-items:start}
+  body #app-tk #sc-the-kho>*{grid-column:1/-1}
+  body #app-tk #sc-the-kho>.tk-quick{grid-column:1/-1;grid-row:1}
+  body #app-tk #sc-the-kho>.slabel{grid-column:1;grid-row:2}
+  body #app-tk #sc-the-kho>#tk-picker{grid-column:1;grid-row:3;top:calc(var(--topbar-h) + 14px)}
+  body #app-tk #sc-the-kho>#tk-preview-area{grid-column:2;grid-row:2/span 3}
+  body #app-tk #sc-the-kho>#no-drug-selected{grid-column:2;grid-row:2/span 3}
+  body #app-tk #sc-the-kho>.shv{grid-column:1/-1;grid-row:6}
+  body #app-tk #tk-preview-area>.slabel{display:none}
+  body #app-tk .tk-pk-panel .drug-list{grid-template-columns:1fr;max-height:calc(100dvh - 250px)}
+  body #app-tk .tk-pk-panel .drug-item{padding:6px 10px}
+
+  body #app-tk #tk-preview-area .tkv{max-width:860px}
+  body #app-tk #tk-preview-area .tkv-scroll{max-height:calc(100dvh - 190px)}
+  body #app-tk #tk-preview-area .tkv-table{table-layout:fixed;width:100%}
+  body #app-tk .tkv-table col.k-date{width:84px}
+  body #app-tk .tkv-table col.k-nd{width:178px}
+  body #app-tk .tkv-table col.k-n1,body #app-tk .tkv-table col.k-n2{width:66px}
+  body #app-tk .tkv-table col.k-n3{width:76px}
+  body #app-tk .tkv-table col.k-gc{width:auto}
+  body #app-tk .tkv-table td.c-n{padding-right:10px}
+  body #app-tk .tkv-table td.c-n.bal{font-weight:800}
+}
+</style>
+<script>
+/* Thẻ Kho: gom 3 nút lớn thành 3 ô bấm nhanh nhỏ (giữ nguyên onclick) */
+(function(){
+  var tries=0;
+  function build(){
+    var sc=document.getElementById('sc-the-kho'); if(!sc||sc.querySelector('.tk-quick'))return true;
+    var b1=sc.querySelector(':scope>button.btn-green'),b2=document.getElementById('ung-go'),
+        b3=sc.querySelector(':scope>button[onclick*="bcxnt_open"]');
+    if(!b1||!b3||!b2||!document.getElementById('shv-tk')){ return ++tries>20; }
+    var w=document.createElement('div');w.className='tk-quick';sc.insertBefore(w,sc.firstChild.nextSibling||sc.firstChild);
+    sc.insertBefore(w,document.getElementById('tk-stats').nextSibling);
+    [[b1,'📋','Kiểm kê','Biên bản kiểm kê cuối tháng','g'],[b3,'📑','Báo cáo XNT','Báo cáo xuất nhập tồn (từ ngày – đến ngày)','b'],[b2,'📦','Cơ số tủ trực','Sổ cơ số tủ trực — khoa đang ứng bao nhiêu','o']].forEach(function(x){
+      var b=x[0];b.className='tk-q tk-q-'+x[4];b.removeAttribute('style');b.title=x[3];b.setAttribute('aria-label',x[3]);
+      b.innerHTML='<span class="tq-i">'+x[1]+'</span><span>'+x[2]+'</span>';w.appendChild(b);
+    });
+    return true;
+  }
+  var iv=setInterval(function(){ if(build())clearInterval(iv); },400);
+})();
+</script>
 </body>
 </html>
