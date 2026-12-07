@@ -10253,5 +10253,122 @@ html body #sed-preview-table td.n{font-size:14px}
 html body #sed-preview-table tr.sed-tot td{font-size:14px}
 html body .sed-steps button{font-size:var(--u-body)}
 </style>
+<style id="pc-compact">
+/* ═══ GỌN CHO PC 1366x768 — chỉ CSS (không đụng JS / ID / onclick) ═══
+   1) Bỏ toàn bộ banner màu (hero) + thẻ số liệu (mã hàng / dòng xuất / dòng nhập…)
+   2) Thang chữ nhỏ hơn, đồng đều ở mọi tab
+   3) Bố cục dàn ngang để vừa 1 màn hình khi mở tab */
+
+/* 1) Bỏ banner + thẻ thống kê (phần tử vẫn còn trong DOM để JS cũ không lỗi) */
+.hero,#tk-stats,#stats-row{display:none!important}
+
+@media (min-width:900px){
+  /* 2) Thang chữ PC */
+  :root{--u-title:13px;--u-body:12.5px;--u-label:11.5px;--u-small:11px;--u-input:13px;--u-h:34px;--u-h-sm:28px;--topbar-h:48px}
+  body{font-size:13px}
+  html body #process-btn,html body #btn-check-files{height:36px!important;font-size:var(--u-body)!important}
+  html body .inner-nav{height:40px}
+  html body .inner-tab{font-size:12.5px;padding:0 12px}
+  html body .inner-tab .it-icon{font-size:14px}
+  html body .tb-title{font-size:13.5px}
+  html body .cat-icon{width:30px;height:30px;font-size:15px;border-radius:9px}
+  html body .cat-card-header{padding:8px 12px}
+  html body .card-p{padding:10px 12px}
+  html body .card-hdr{padding:8px 12px}
+  html body .c-title{font-size:12.5px}
+  html body .c-sub{font-size:10.5px}
+  html body .ci{width:28px;height:28px;font-size:14px}
+  html body .a4-empty{font-size:12px}
+  html body .notice{padding:6px 10px;font-size:var(--u-label)!important}
+  html body .fu-bar{padding:6px 10px;font-size:var(--u-label)}
+  html body .upz,html body .upload-zone{padding:8px 10px}
+
+  /* Bảng: bỏ cỡ 14–15px của các lớp cũ, về 12–12.5px */
+  html body .tkv-table{font-size:12px}
+  html body .tkv-table thead th{font-size:11.5px;padding:8px 8px}
+  html body .tkv-table td.c-date{font-size:11.5px;padding-left:24px}
+  html body .tkv-table td.c-nd{font-size:12px}
+  html body .tkv-table td.c-n{font-size:12.5px;padding:7px 8px}
+  html body .tkv-table td.c-gc{font-size:11.5px}
+  html body .tkv-foot{padding:8px 12px;font-size:12px}
+  html body .tkv-leg{font-size:11px}
+  html body #sed-preview-table{font-size:12px}
+  html body #sed-preview-table thead th{font-size:11.5px;padding:8px 6px}
+  html body #sed-preview-table td{padding:6px 8px}
+  html body #sed-preview-table td.n,html body #sed-preview-table tr.sed-tot td{font-size:12.5px}
+  html body .phv-table{font-size:12px}
+  html body .phv-table thead th{font-size:11.5px;padding:8px 8px}
+  html body .phv-table td{padding:6px 8px}
+  html body .table-wrap td,html body .table-wrap th{padding-block:6px}
+  html body .sed-steps button{font-size:12.5px;padding:7px 4px}
+
+  /* 3) Khung chung gọn hơn */
+  html body .content-area{padding-top:8px;padding-bottom:12px;gap:8px}
+  html body .screen{gap:8px}
+  html body .slabel{margin:0}
+
+  /* ── Sổ Trả Vỏ: 2 ô nạp file cạnh nhau · lọc ngày + nút Xử lý cùng 1 hàng ── */
+  body #app-bbhv #tab-so-tra.screen.active{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px 12px;align-items:start}
+  body #app-bbhv #tab-so-tra>*{grid-column:1/-1}
+  body #app-bbhv #tab-so-tra>.cat-card{grid-column:span 6}
+  body #app-bbhv #tab-so-tra>.card{grid-column:span 8}
+  body #app-bbhv #tab-so-tra>#process-btn{grid-column:span 4;width:100%;min-width:0;align-self:end}
+  body #app-bbhv #tab-so-tra .card-p{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+  body #app-bbhv #tab-so-tra .card-p .date-pair{flex:1;min-width:280px;margin-bottom:0!important;max-width:none}
+
+  /* ── Vỏ Seduxen: bỏ tiêu đề thẻ nạp file (thanh trạng thái đã ghi rõ Xuất / Nhập) cho gọn ── */
+  body #app-bbhv #tab-seduxen .cat-card-header{display:none}
+  body #app-bbhv #tab-seduxen .cat-card>div[style*="padding"]{padding:6px!important}
+  body #app-bbhv #tab-seduxen .notice{padding:5px 10px}
+  /* ── Thẻ Kho › nạp dữ liệu: 3 ô cạnh nhau · 2 nút cùng hàng · ngày chọn dàn ngang ── */
+  body #app-tk #sc-data.screen.active{gap:8px 12px}
+  body #app-tk #sc-data>.btn{width:100%;min-width:0;justify-self:stretch;height:36px!important;font-size:var(--u-body)!important}
+  body #app-tk #sc-data>#btn-check-files{grid-column:span 3}
+  body #app-tk #sc-data>.btn.btn-ghost{grid-column:span 3}
+  body #app-tk #tk-date-card .date-card-body{display:grid;grid-template-columns:1.3fr 1fr auto;gap:8px 16px;align-items:end;padding:10px 12px}
+  body #app-tk #tk-date-card .date-card-hdr{padding:8px 12px}
+  body #app-tk #tk-date-card .date-confirm-row{align-self:end}
+  body #app-tk #tk-date-card .date-hint{display:none}
+
+  /* ── Thẻ Kho › chọn mã: 2 nút cùng hàng ── */
+  body #app-tk #sc-the-kho.screen.active{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-items:start}
+  body #app-tk #sc-the-kho>*{grid-column:1/-1}
+  body #app-tk #sc-the-kho>.btn{grid-column:span 1;width:100%;min-width:0;height:36px!important}
+
+  /* ── Phenobarbital: trái = cập nhật + tồn khoa · phải = sổ theo tháng ── */
+  body #app-bbhv #tab-pheno.screen.active{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 12px;align-items:start}
+  body #app-bbhv #tab-pheno>*{grid-column:1}
+  body #app-bbhv #tab-pheno>.card:nth-of-type(3){grid-column:2;grid-row:1/span 6}
+
+  /* ── Biên bản kiểm kê / Báo cáo XNT / TT20: dày đặc hơn ── */
+  body #app-tk #sc-bbkk .a4-empty,body #app-tk #sc-bcxnt .a4-empty{min-height:80px}
+
+  /* ── Theo dõi phân bổ: thanh công cụ phẳng thay banner xanh ── */
+  #app-pb .pbd-top{background:none;box-shadow:none;color:var(--t1);padding:0;border-radius:0;overflow:visible}
+  #app-pb .pbd-top::before{display:none}
+  #app-pb .pbd-top h1{font-size:15px;letter-spacing:-.2px}
+  #app-pb .pbd-top p{display:none}
+  #app-pb .pbd-top .pb-status{color:var(--t2);font-size:11.5px}
+  #app-pb .pbd-top .pb-btn{background:#fff;border:1.5px solid var(--border);color:var(--t2)}
+  #app-pb .pbd{gap:8px}
+  #app-pb .pbd-kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+  #app-pb .pbd-kpi{flex-direction:row;align-items:center;gap:8px;padding:7px 12px;border-radius:12px}
+  #app-pb .pbd-kpi .ic{display:none}
+  #app-pb .pbd-kpi .v{font-size:16px;order:2}
+  #app-pb .pbd-kpi .k,#app-pb .pbd-kpi .s{font-size:10.5px}
+  #app-pb .pbd-tc{padding:8px 12px}
+  #app-pb .pbd-tc .v{font-size:17px;margin:4px 0}
+  #app-pb .pbd-chart,#app-pb .pbd-panel{padding:10px 12px}
+  #app-pb .pbd-q,#app-pb .pbd-sort{height:34px;font-size:13px}
+  #app-pb .pbd .pb-btn{height:32px;padding:0 12px;font-size:12px}
+}
+/* Màn hình thấp (laptop 768px) */
+@media (min-width:900px) and (max-height:800px){
+  html body .cat-card-header{padding:6px 12px}
+  html body .card{margin-bottom:0}
+  html body #topbar{height:var(--topbar-h)}
+}
+</style>
+
 </body>
 </html>
