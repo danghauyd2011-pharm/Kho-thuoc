@@ -4493,6 +4493,7 @@ function scaleA4Pages() {
     const scale = avail > 0 ? Math.min(1, (avail - 2) / 794) : 1;
     scaler.style.transform = `scale(${scale})`;
     scaler.style.transformOrigin = 'top left';
+    scaler.style.marginBottom = page.offsetHeight ? (-(page.offsetHeight*(1-scale)))+'px' : '';   // bỏ khoảng trống thừa sau khi thu nhỏ
     // Let the scroll container handle height naturally
     wrap.style.height = '';
   });
@@ -10061,6 +10062,29 @@ table.shv-t td.nm{min-width:0}
 @media (min-width:760px){
   :is(#app-bbhv,#app-tk) #tab-seduxen .sed-sec.on>*{grid-column:1/-1;min-width:0}
   :is(#app-bbhv,#app-tk) #tab-seduxen .sed-sec.on>.cat-card{grid-column:span 3}
+}
+
+/* === 14. BIÊN BẢN trên PC: chia 2 nửa — trái: chọn ngày · phải: xem trước (vừa 1 màn hình, vd 1366x768) === */
+@media (min-width:900px){
+  #tab-bien-ban{gap:8px}
+  #tab-bien-ban #btn-back-so-tra{padding:5px 12px!important;font-size:12px!important}
+  #tab-bien-ban #bb-data-status{padding:6px 12px}
+  #tab-bien-ban #daily-content:not(.hidden){
+    display:grid!important;grid-template-columns:minmax(360px,.95fr) minmax(0,1.05fr);grid-template-rows:auto auto 1fr;
+    column-gap:14px;row-gap:10px;align-content:start;align-items:start;
+    height:calc(100dvh - 250px);min-height:440px}
+  #tab-bien-ban #daily-content>.card{grid-column:1;grid-row:1;min-width:0}
+  #tab-bien-ban #daily-content>div[style*="display:flex;gap:8px"]{grid-column:1;grid-row:2}
+  #tab-bien-ban #btn-export-daily,#tab-bien-ban #btn-print-daily{height:42px!important}
+  #tab-bien-ban #daily-results{grid-column:1;grid-row:3;min-height:0;max-height:100%;overflow:auto}
+  #tab-bien-ban #daily-content>.slabel{display:none}
+  #tab-bien-ban #daily-content>.preview-wrap{grid-column:2;grid-row:1/-1;height:100%;min-height:0;display:flex;flex-direction:column}
+  #tab-bien-ban .preview-scroll{flex:1;min-height:0;max-height:none;overflow:auto}
+  #tab-bien-ban .chip-bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:6px;
+    max-height:max(96px,calc(100dvh - 590px));min-height:96px;overflow-y:auto;padding:8px}
+  #tab-bien-ban .date-chip{white-space:normal;text-align:center;font-size:11.5px;padding:6px 8px;border-radius:12px;line-height:1.25}
+  #tab-bien-ban .date-pair{margin-bottom:6px!important}
+  #tab-bien-ban .notice.mt-2{padding:6px 10px}
 }
 </style>
 </body>
