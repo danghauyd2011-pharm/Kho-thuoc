@@ -3846,12 +3846,6 @@ function bbhv_fmtQty(n) {
   if (isNaN(num) || num === 0) return '00';
   return num > 0 && num < 10 ? String(num).padStart(2, '0') : String(num);
 }
-function bbhv_fmtQtyNz(n) {
-  // Chỉ hiện nếu > 0
-  const num = Number(n);
-  if (!num || num <= 0) return '';
-  return num < 10 ? String(num).padStart(2, '0') : String(num);
-}
 
 const FIXED_DRUGS = [
   "Diazepam 10mg/2ml",
@@ -5734,10 +5728,6 @@ function tk_isoToDisplay(iso){
   const [y,m,d]=iso.split('-');return `${d}/${m}/${y}`;
 }
 
-function isoToYM(iso){ // YYYY-MM
-  if(!iso) return '';
-  return iso.substring(0,7);
-}
 
 function prevMonthLastDay(iso){ // last day of prev month from any date in that month
   if(!iso) return null;
@@ -10008,6 +9998,51 @@ button,[onclick],.dnav-btn,.inner-tab{touch-action:manipulation}
   .card,.btn{box-shadow:none!important}
   .screen,.app-panel{content-visibility:visible!important;animation:none!important}
 }
+
+/* === 11. TỐI ƯU PC + IPHONE (theo ảnh chụp iPhone) === */
+/* Bảng Thẻ Kho xem trước: cột HL dài không còn tràn đè lên cột số */
+table.shv-t th,table.shv-t td{white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}
+table.shv-t th.n,table.shv-t td.n{white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
+table.shv-t td:nth-child(3){font-size:11.5px;line-height:1.3}
+table.shv-t td.nm{min-width:0}
+.shv-w{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* iPhone: thanh Trang chủ/Khác cố định không che nội dung cuối trang */
+@media (max-width:899px){
+  .content-area{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  #topbar{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+  .pb-toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+  html{scroll-padding-top:calc(var(--topbar-h) + 8px)}
+}
+/* PC: nội dung không bị kéo giãn quá rộng, hover rõ hơn */
+@media (min-width:900px){
+  .content-area{padding-inline:clamp(16px,2vw,32px)}
+  table.shv-t tbody tr:hover td{background:var(--color-primary-light)}
+}
+
+/* === 12. PC: TỰ THÍCH ỨNG MỌI KÍCH THƯỚC MÀN HÌNH (không cần chỉnh tay) === */
+@media (min-width:900px){
+  :root{--gutter:clamp(16px,2.4vw,48px);--page-max:1600px}
+  /* Khung nội dung co giãn theo cửa sổ, thay cho các mức cố định 660/720/1120/1240/1280px */
+  .content-area,body.pb-mode .content-area,body.sdb-mode .content-area{
+    width:100%;max-width:var(--page-max);padding-inline:var(--gutter);margin-inline:auto}
+  #home .hm-wrap,.hm-wrap{max-width:var(--page-max)}
+  .pb-sheet{max-width:min(1100px,94vw)}
+  /* Lưới thẻ số liệu tự chia cột theo bề rộng còn lại */
+  .stat-grid,.pb-tiles,.pbd-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+  .sdbl{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+}
+/* Màn hình lớn / 2K / 4K: tự phóng giao diện theo tỉ lệ để chữ và nút không nhỏ lại */
+@media (min-width:1920px){html{zoom:1.15}}
+@media (min-width:2200px){html{zoom:1.3}}
+@media (min-width:2560px){html{zoom:1.5}}
+@media (min-width:3000px){html{zoom:1.75}}
+@media (min-width:3500px){html{zoom:2}}
+/* Màn hình thấp (laptop nhỏ): thu gọn khoảng đệm dọc */
+@media (min-width:900px) and (max-height:760px){
+  .card{margin-bottom:10px}
+  #topbar{height:calc(var(--topbar-h) - 6px)}
+}
+@media print{html{zoom:1!important}}
 </style>
 </body>
 </html>
