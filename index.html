@@ -2029,10 +2029,12 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
               <input type="date" id="bb-date-to" class="input" onchange="refreshDateChips()">
             </div>
           </div>
-          <div class="chip-actions" style="margin-bottom:8px">
+          <div class="chip-actions" style="margin-bottom:8px;flex-wrap:wrap">
             <button class="btn btn-ghost btn-sm" onclick="selectAllDates()">✓ Chọn tất cả</button>
             <button class="btn btn-ghost btn-sm" onclick="deselectAllDates()">✕ Bỏ chọn</button>
             <button class="btn btn-ghost btn-sm" id="btn-manual-pick" onclick="toggleManualPick()">✋ Tự chọn ngày</button>
+            <button class="btn btn-primary btn-sm" id="btn-merge-chips" onclick="mergeSelectedChips()" title="Chọn từ 2 chip trở lên rồi bấm để gộp thành 1 biên bản">🔗 Gộp</button>
+            <button class="btn btn-ghost btn-sm" id="btn-reset-chips" onclick="resetChipGroups()" title="Trả về các nhóm gợi ý ban đầu">↺ Tách lại</button>
             <span class="chip-count" id="selected-count"></span>
           </div>
           <label id="bb-merge-row" style="display:none;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px;font-weight:700;color:var(--t2);cursor:pointer;">
@@ -2042,7 +2044,7 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
           <div class="chip-bar" id="date-chips"></div>
           <div class="notice n-blue mt-2" style="font-size:11px">
             <span class="n-i">💡</span>
-            <span id="daily-hint-text">Gợi ý gộp sẵn: T2+T3 · T4+T5 · T6+T7+CN (tự tách khi sang tháng mới) · Chạm chip để chọn</span>
+            <span id="daily-hint-text">Gợi ý gộp sẵn: T2+T3 · T4+T5 · T6+T7+CN (tự tách khi sang tháng mới) · Chạm chip để chọn · chọn từ 2 chip rồi bấm “🔗 Gộp” để gộp tiếp</span>
           </div>
         </div>
 
@@ -2085,11 +2087,6 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
       <div class="hero-eye">Vỏ Thuốc Seduxen</div>
       <div class="hero-title">Đếm vỏ → Theo dõi nộp BB → Gửi khoa</div>
       <div class="hero-sub">① Tổng hợp Xuất / Trả / Vỏ · ② Khoa nộp biên bản · ③ Xuất ảnh gửi Zalo</div>
-      <div class="hero-stats">
-        <div class="hs"><div class="hs-v" id="sed-ss-month">—</div><div class="hs-l">Tháng</div></div>
-        <div class="hs"><div class="hs-v" id="sed-ss-depts">—</div><div class="hs-l">Khoa phòng</div></div>
-        <div class="hs"><div class="hs-v" id="sed-ss-vo">—</div><div class="hs-l">Tổng vỏ</div></div>
-      </div>
     </div>
 
     <!-- Điều hướng 3 bước -->
@@ -2180,18 +2177,27 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
 
     <!-- Result -->
     <div id="sed-result-section" class="hidden" style="display:flex;flex-direction:column;gap:12px">
-      <div class="stat-grid" id="sed-stats-row"></div>
-
       <!-- Search / filter by khoa -->
       <div class="field">
-        <label class="field-label">🔍 Lọc tìm theo khoa phòng</label>
-        <input type="text" id="sed-dept-search" class="input" placeholder="Nhập tên khoa để lọc… (để trống = tất cả)" oninput="sed_renderTable()">
+        <label class="field-label">🔍 Lọc theo khoa phòng</label>
+        <div style="position:relative">
+          <input type="search" id="sed-dept-search" class="input" style="padding-right:40px" placeholder="Gõ tên khoa (không cần dấu). Nhiều khoa: ngăn bằng dấu phẩy" autocomplete="off" oninput="sed_applyFilter()" onchange="sed_applyFilter()" onkeyup="sed_applyFilter()" onsearch="sed_applyFilter()" oncompositionend="sed_applyFilter()">
+          <button type="button" id="sed-dept-clear" onclick="sed_clearFilter()" title="Xoá lọc" aria-label="Xoá lọc" style="display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#e2e8f0;color:#475569;font-size:14px;cursor:pointer;align-items:center;justify-content:center">✕</button>
+        </div>
+        <div id="sed-filter-info" style="font-size:11.5px;color:var(--t2);margin-top:4px"></div>
       </div>
 
       <div class="flex-row">
         <button class="btn btn-green" style="flex:1" onclick="sed_downloadExcel()">📊 Xuất Excel</button>
         <button class="btn btn-orange" style="flex:1" onclick="sed_exportPDF()">🖨️ In / PDF</button>
         <button class="btn" style="flex:0 0 52px;padding:0;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-size:20px" onclick="sed_exportPNG()" title="Xuất ảnh PNG (từ file vừa xử lý)">🖼️</button>
+      </div>
+
+      <div class="slabel">Ảnh PNG gửi khoa (theo bộ lọc)</div>
+      <div class="card" id="sed-png-card" style="overflow:hidden">
+        <div style="padding:8px 12px;font-size:12px;color:#64748b;background:#f8fafc;border-bottom:1px solid #e2e8f0">👁️ Ảnh sẽ xuất khi bấm 🖼️ · <span id="sed-png-info"></span></div>
+        <div id="sed-png-empty" class="hidden" style="padding:22px;text-align:center;color:#94a3b8;font-size:13px">Không có khoa nào khớp bộ lọc</div>
+        <div style="max-height:62vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff"><img id="sed-png-img" alt="Xem trước ảnh PNG" style="width:100%;height:auto;display:block"></div>
       </div>
 
       <div class="slabel">Bảng tổng hợp Xuất — Trả — Vỏ theo khoa phòng</div>
@@ -4571,14 +4577,18 @@ function refreshDateChips(){
   if(fv) filt=filt.filter(d=>d>=fv);
   if(tv) filt=filt.filter(d=>d<=tv);
   _currentGroups=groupDates(filt);
+  renderDateChips();
+}
+function renderDateChips(selSet){
   const cont=document.getElementById('date-chips');
   cont.innerHTML='';
-  if(_currentGroups.length===0){cont.innerHTML='<div style="color:var(--slate);font-size:12px;padding:4px;">Không có ngày nào</div>';return;}
+  if(_currentGroups.length===0){cont.innerHTML='<div style="color:var(--slate);font-size:12px;padding:4px;">Không có ngày nào</div>';updateSelectedCount();return;}
   _currentGroups.forEach((g,idx)=>{
     const chip=document.createElement('div');
-    chip.className='date-chip'+(g.some(isWeekend)?' weekend':'');
+    chip.className='date-chip'+(g.some(isWeekend)?' weekend':'')+((selSet&&selSet.has(idx))?' selected':'');
     chip.dataset.groupIdx=idx;
-    chip.textContent=g.length>1?`${bbhv_isoToDisplay(g[0])} → ${bbhv_isoToDisplay(g[g.length-1])} (${getDayName(g[0])} – ${getDayName(g[g.length-1])})`:`${bbhv_isoToDisplay(g[0])} (${getDayName(g[0])})`;
+    const lbl=g.length>1?`${bbhv_isoToDisplay(g[0])} → ${bbhv_isoToDisplay(g[g.length-1])} (${g._m?g.length+' ngày':getDayName(g[0])+' – '+getDayName(g[g.length-1])})`:`${bbhv_isoToDisplay(g[0])} (${getDayName(g[0])})`;
+    chip.textContent=(g._m?'🔗 ':'')+lbl;
     chip.addEventListener('click',()=>{
       chip.classList.toggle('selected');
       updateSelectedCount();
@@ -4588,6 +4598,20 @@ function refreshDateChips(){
   });
   updateSelectedCount();
 }
+// Gộp tiếp các chip đang chọn thành 1 nhóm (1 biên bản) — dùng được cả khi đang ở chế độ gợi ý gộp
+function mergeSelectedChips(){
+  const idxs=Array.from(document.querySelectorAll('#app-bbhv .date-chip.selected')).map(c=>parseInt(c.dataset.groupIdx)).sort((a,b)=>a-b);
+  if(idxs.length<2){showBBError('Chạm chọn ít nhất 2 chip rồi bấm “Gộp”.');return;}
+  const merged=[...new Set(idxs.flatMap(i=>_currentGroups[i]))].sort();
+  merged._m=true;
+  const rest=_currentGroups.filter((_,i)=>!idxs.includes(i));
+  rest.push(merged);
+  rest.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+  _currentGroups=rest;
+  renderDateChips(new Set([_currentGroups.indexOf(merged)]));
+  updateDailyPreview();
+}
+function resetChipGroups(){ refreshDateChips(); updateDailyPreview(); }
 function updateSelectedCount(){
   const s=document.querySelectorAll('#app-bbhv .date-chip.selected').length;
   const t=document.querySelectorAll('#app-bbhv .date-chip').length;
@@ -4600,7 +4624,7 @@ function onMergeModeChange(){
   const hint=document.getElementById('daily-hint-text');
   if(hint) hint.textContent = isMergeMode()
     ? 'Tap chip để chọn nhiều ngày · Các ngày đã chọn sẽ được gộp vào 1 biên bản duy nhất'
-    : (_manualPick ? 'Tự chọn: chạm từng ngày · bật "Gộp" để dồn các ngày đã chọn vào 1 biên bản' : 'Gợi ý gộp sẵn: T2+T3 · T4+T5 · T6+T7+CN (tự tách khi sang tháng mới) · Chạm chip để chọn');
+    : (_manualPick ? 'Tự chọn: chạm từng ngày · bật "Gộp" để dồn các ngày đã chọn vào 1 biên bản' : 'Gợi ý gộp sẵn: T2+T3 · T4+T5 · T6+T7+CN (tự tách khi sang tháng mới) · Chạm chip để chọn · chọn từ 2 chip rồi bấm “🔗 Gộp” để gộp tiếp');
   updateDailyPreview();
 }
 
@@ -5254,9 +5278,7 @@ function sed_processAll() {
         }));
 
       document.getElementById('sed-dept-search').value = '';
-      sed_renderStats();
-      sed_renderTable();
-      sed_renderA4Preview();
+      sed_applyFilter();
       document.getElementById('sed-result-section').classList.remove('hidden');
       if (typeof sdb_autoSeed === 'function') sdb_autoSeed();
 
@@ -5270,30 +5292,32 @@ function sed_processAll() {
   }, 80);
 }
 
-function sed_renderStats() {
-  const totalVo = sedAggData.reduce((s,r) => s + r.vo, 0);
-  const info = sed_getPeriodInfo();
-  document.getElementById('sed-ss-month').textContent = info.isMonth
-    ? (info.mo ? `${info.mo}/${info.y}` : '—')
-    : info.label.replace('Từ ', '');
-  document.getElementById('sed-ss-depts').textContent = sedAggData.length;
-  document.getElementById('sed-ss-vo').textContent = totalVo.toLocaleString('vi-VN');
+function sed_renderStats() {}  // đã bỏ số liệu tổng hợp
 
-  const statsRow = document.getElementById('sed-stats-row');
-  const totalXuat = sedAggData.reduce((s,r) => s + r.xuat, 0);
-  const totalTra = sedAggData.reduce((s,r) => s + r.tra, 0);
-  statsRow.innerHTML = `
-    <div class="stat-tile"><div class="stat-val cv1">${totalXuat.toLocaleString('vi-VN')}</div><div class="stat-lbl">Tổng Xuất</div></div>
-    <div class="stat-tile"><div class="stat-val cv2">${totalTra.toLocaleString('vi-VN')}</div><div class="stat-lbl">Tổng Trả</div></div>
-    <div class="stat-tile"><div class="stat-val cv3">${totalVo.toLocaleString('vi-VN')}</div><div class="stat-lbl">Tổng Vỏ</div></div>
-    <div class="stat-tile"><div class="stat-val cv4">${sedAggData.length}</div><div class="stat-lbl">Khoa phòng</div></div>
-  `;
+function sed_fold(t) {
+  return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
 }
-
+// Lọc không phân biệt dấu/hoa thường. "noi, ngoai" = khoa nào khớp 1 trong các cụm; trong 1 cụm mọi từ phải có mặt.
 function sed_getFiltered() {
-  const kw = (document.getElementById('sed-dept-search').value || '').trim().toLowerCase();
-  if (!kw) return sedAggData;
-  return sedAggData.filter(r => r.dept.toLowerCase().includes(kw));
+  const el = document.getElementById('sed-dept-search');
+  const groups = ((el && el.value) || '').split(/[,;\n]+/).map(sed_fold).filter(Boolean).map(g => g.split(' '));
+  if (!groups.length) return sedAggData;
+  return sedAggData.filter(r => { const d = sed_fold(r.dept); return groups.some(ws => ws.every(w => d.includes(w))); });
+}
+let _sedFt = null;
+function sed_applyFilter() {
+  const el = document.getElementById('sed-dept-search');
+  const clr = document.getElementById('sed-dept-clear');
+  if (clr) clr.style.display = (el && el.value) ? 'flex' : 'none';
+  sed_renderTable();
+  sed_renderA4Preview();
+  const info = document.getElementById('sed-filter-info');
+  if (info) info.textContent = (el && el.value.trim()) ? `Đang hiện ${sed_getFiltered().length}/${sedAggData.length} khoa phòng` : '';
+  clearTimeout(_sedFt); _sedFt = setTimeout(sed_refreshPngPrev, 200);
+}
+function sed_clearFilter() {
+  const el = document.getElementById('sed-dept-search'); if (!el) return;
+  el.value = ''; sed_applyFilter(); el.focus();
 }
 
 function sed_renderTable() {
@@ -5306,10 +5330,11 @@ function sed_renderTable() {
   rows.forEach((r,i) => {
     html += `<tr><td class="s">${i+1}</td><td class="d">${r.dept}</td><td class="g">${r.drug}</td><td class="n x">${r.xuat}</td><td class="n t">${r.tra}</td><td class="n v">${r.vo}</td><td class="k"></td></tr>`;
   });
+  if (!rows.length) html += `<tr><td colspan="7" style="text-align:center;padding:14px;color:#94a3b8">Không có khoa nào khớp bộ lọc</td></tr>`;
   html += `<tr class="sed-tot"><td colspan="3" class="l">Tổng cộng:</td><td class="n x">${totalXuat}</td><td class="n t">${totalTra}</td><td class="n v">${totalVo}</td><td class="k"></td></tr>`;
   html += '</tbody>';
   table.innerHTML = html;
-  document.getElementById('sed-table-title').textContent = `Xem trước (${rows.length} khoa phòng)`;
+  document.getElementById('sed-table-title').textContent = `Xem trước (${rows.length}/${sedAggData.length} khoa phòng)`;
 }
 
 // ── A4 preview mẫu (giống ảnh: Stt | Khoa phòng | Tên thuốc | SL bao bì thực tế | SL trả (Trên phiếu) | SL sử dụng (Trên phiếu)) ──
@@ -5430,16 +5455,33 @@ async function sed_exportPNG(opt) {
   if (res) sed_pngDeliver(res);
 }
 // Dựng ảnh → trả về {blob, fname, label, url}
+let _sedPngSeq = 0, _sedPngUrl = null;
+async function sed_refreshPngPrev() {
+  const img = document.getElementById('sed-png-img'); if (!img) return;
+  const info = document.getElementById('sed-png-info'), empty = document.getElementById('sed-png-empty');
+  const seq = ++_sedPngSeq, rows = sed_getFiltered();
+  if (!rows.length) { img.classList.add('hidden'); empty.classList.remove('hidden'); info.textContent = ''; return; }
+  const res = await sed_buildPNG({ silent: true });
+  if (!res) return;
+  if (seq !== _sedPngSeq) { URL.revokeObjectURL(res.url); return; }   // có lần lọc mới hơn
+  if (_sedPngUrl) URL.revokeObjectURL(_sedPngUrl);
+  _sedPngUrl = res.url;
+  img.src = res.url; img.classList.remove('hidden'); empty.classList.add('hidden');
+  info.textContent = res.label + ' · ' + rows.length + ' khoa · ' + Math.round(res.blob.size / 1024) + ' KB';
+}
+
+// ── Ảnh PNG gửi khoa: tiêu đề + bảng (Stt | Khoa phòng | Tên thuốc | Bao bì thực tế | Trả | Sử dụng | Ghi chú) + tổng cộng ──
 function sed_buildPNG(opt) {
   const rows = (opt && opt.rows) || sed_getFiltered();
-  if (!rows.length) { alert('Chưa có dữ liệu!'); return Promise.resolve(null); }
+  if (!rows.length) { if (!(opt && opt.silent)) alert('Chưa có dữ liệu!'); return Promise.resolve(null); }
   const info = (opt && opt.label) ? { label: opt.label, fileTag: opt.fileTag } : sed_getPeriodInfo();
   const tX = rows.reduce((s,r)=>s+r.xuat,0), tT = rows.reduce((s,r)=>s+r.tra,0), tV = rows.reduce((s,r)=>s+r.vo,0);
 
-  const PAD = 24, W = 1240, TW = W - PAD*2, SC = 2;
+  const W = 1240, PAD = 40, SC = 2, TW = W - PAD*2;
   const F = '"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
-  const BLACK = '#0f172a', RED = '#dc2626', GREEN = '#15803d', NAVY = '#1e3a8a';
-  const pct = [5, 19, 14, 16, 16, 16, 14];
+  const INK = '#0f172a', MUTE = '#64748b', NAVY = '#14306b', LINE = '#dbe3ef', ZEBRA = '#f6f8fc', TINT = '#eaf0ff';
+  const RED = '#dc2626', GREEN = '#15803d';
+  const pct = [6, 22, 15, 15, 14, 15, 13];
   const cw = pct.map(v => TW * v / 100);
   const cx = i => PAD + cw.slice(0, i).reduce((a, b) => a + b, 0);
   const heads = ['Stt', 'Khoa phòng', 'Tên thuốc', 'Số lượng bao bì thực tế', 'Số lượng trả (Trên phiếu)', 'Số lượng sử dụng (Trên phiếu)', 'Ghi chú'];
@@ -5450,56 +5492,70 @@ function sed_buildPNG(opt) {
     String(t).split(/\s+/).forEach(w => { const tt = cur ? cur + ' ' + w : w; if (c.measureText(tt).width > maxW && cur) { out.push(cur); cur = w; } else cur = tt; });
     if (cur) out.push(cur); return out;
   };
+  const rr = (x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+
   const n = rows.length;
-  const fs = n > 40 ? 15 : n > 28 ? 17 : 19, nfs = fs + 3, lh = fs + 6, padY = n > 40 ? 6 : 9;
+  const fs = n > 40 ? 15 : n > 28 ? 17 : 19, nfs = fs + 4, lh = fs + 6, padY = n > 40 ? 6 : 10;
   c.font = `500 ${fs}px ${F}`;
-  const rowLines = rows.map(r => ({ dept: wrap(r.dept, cw[1] - 18), drug: wrap(r.drug, cw[2] - 18) }));
+  const rowLines = rows.map(r => ({ dept: wrap(r.dept, cw[1] - 22), drug: wrap(r.drug, cw[2] - 22) }));
   const rowH = rowLines.map(l => Math.max(l.dept.length, l.drug.length, 1) * lh + padY * 2);
   c.font = `700 ${fs}px ${F}`;
-  const headLines = heads.map((h, i) => wrap(h, cw[i] - 16));
-  const headH = Math.max(...headLines.map(l => l.length)) * lh + 22;
-  const totH = lh + padY * 2 + 4;
-  const H = Math.ceil(PAD + headH + rowH.reduce((a, b) => a + b, 0) + totH + PAD);
+  const headLines = heads.map((h, i) => wrap(h, cw[i] - 18));
+  const headH = Math.max(...headLines.map(l => l.length)) * lh + 24;
+  const totH = lh + padY * 2 + 8;
+  const TOPH = 104, NOTEH = 44;
+  const tableH = headH + rowH.reduce((a, b) => a + b, 0) + totH;
+  const H = Math.ceil(PAD + TOPH + tableH + NOTEH + PAD * 0.6);
   cv.width = W * SC; cv.height = H * SC; c.scale(SC, SC);
   c.textBaseline = 'middle';
-
   c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
-  let y = PAD; const t0 = y;
-  // Tiêu đề cột
+
+  // Tiêu đề
+  c.textAlign = 'left'; c.fillStyle = NAVY; c.font = `800 34px ${F}`;
+  c.fillText('Bảng đếm vỏ thuốc Seduxen', PAD, PAD + 22);
+  c.fillStyle = MUTE; c.font = `500 20px ${F}`;
+  c.fillText(info.label + '  ·  ' + n + ' khoa phòng', PAD, PAD + 62);
+
+  // Bảng (cắt bo góc)
+  const t0 = PAD + TOPH; let y = t0;
+  c.save(); rr(PAD, t0, TW, tableH, 14); c.clip();
   c.fillStyle = NAVY; c.fillRect(PAD, y, TW, headH);
   c.fillStyle = '#fff'; c.font = `700 ${fs}px ${F}`; c.textAlign = 'center';
   heads.forEach((h, i) => { const ls = headLines[i], y0 = y + headH/2 - (ls.length - 1) * lh/2; ls.forEach((t, k) => c.fillText(t, cx(i) + cw[i]/2, y0 + k * lh)); });
   y += headH;
-  // Các dòng
   rows.forEach((r, idx) => {
     const h = rowH[idx], my = y + h/2;
-    c.fillStyle = idx % 2 ? '#eff6ff' : '#ffffff'; c.fillRect(PAD, y, TW, h);
-    c.fillStyle = idx % 2 ? '#e0ebff' : '#eaf2ff'; c.fillRect(cx(3), y, cw[3], h); c.fillRect(cx(4), y, cw[4], h); c.fillRect(cx(5), y, cw[5], h);
-    c.textAlign = 'center'; c.fillStyle = '#475569'; c.font = `500 ${fs}px ${F}`; c.fillText(String(idx + 1), cx(0) + cw[0]/2, my);
+    c.fillStyle = idx % 2 ? ZEBRA : '#fff'; c.fillRect(PAD, y, TW, h);
+    c.fillStyle = idx % 2 ? '#e3ebfd' : TINT; c.fillRect(cx(3), y, cw[3], h);       // cột bao bì thực tế nổi bật
+    c.textAlign = 'center'; c.fillStyle = MUTE; c.font = `500 ${fs}px ${F}`; c.fillText(String(idx + 1), cx(0) + cw[0]/2, my);
     c.font = `800 ${nfs}px ${F}`;
-    c.fillStyle = BLACK; c.fillText(String(r.vo),   cx(3) + cw[3]/2, my);
+    c.fillStyle = INK;   c.fillText(String(r.vo),   cx(3) + cw[3]/2, my);
+    c.font = `700 ${nfs - 1}px ${F}`;
     c.fillStyle = GREEN; c.fillText(String(r.tra),  cx(4) + cw[4]/2, my);
     c.fillStyle = RED;   c.fillText(String(r.xuat), cx(5) + cw[5]/2, my);
-    c.textAlign = 'left'; c.fillStyle = BLACK;
-    c.font = `600 ${fs}px ${F}`;
-    { const ls = rowLines[idx].dept, y0 = my - (ls.length - 1) * lh/2; ls.forEach((t, j) => c.fillText(t, cx(1) + 10, y0 + j * lh)); }
-    c.font = `500 ${fs}px ${F}`; c.fillStyle = '#334155';
-    { const ls = rowLines[idx].drug, y0 = my - (ls.length - 1) * lh/2; ls.forEach((t, j) => c.fillText(t, cx(2) + 10, y0 + j * lh)); }
+    c.textAlign = 'left'; c.fillStyle = INK; c.font = `600 ${fs}px ${F}`;
+    { const ls = rowLines[idx].dept, y0 = my - (ls.length - 1) * lh/2; ls.forEach((t, j) => c.fillText(t, cx(1) + 12, y0 + j * lh)); }
+    c.font = `500 ${fs}px ${F}`; c.fillStyle = '#475569';
+    { const ls = rowLines[idx].drug, y0 = my - (ls.length - 1) * lh/2; ls.forEach((t, j) => c.fillText(t, cx(2) + 12, y0 + j * lh)); }
     y += h;
+    c.fillStyle = LINE; c.fillRect(PAD, y - 1, TW, 1);
   });
   // Tổng cộng
-  c.fillStyle = '#fde68a'; c.fillRect(PAD, y, TW, totH);
-  c.textAlign = 'right'; c.fillStyle = BLACK; c.font = `800 ${fs + 1}px ${F}`; c.fillText('Tổng cộng:', cx(3) - 12, y + totH/2);
-  c.textAlign = 'center'; c.font = `800 ${nfs + 1}px ${F}`;
-  c.fillStyle = BLACK; c.fillText(String(tV), cx(3) + cw[3]/2, y + totH/2);
-  c.fillStyle = GREEN; c.fillText(String(tT), cx(4) + cw[4]/2, y + totH/2);
-  c.fillStyle = RED;   c.fillText(String(tX), cx(5) + cw[5]/2, y + totH/2);
-  y += totH;
-  // Lưới
-  c.strokeStyle = '#475a9a'; c.lineWidth = 1;
-  for (let i = 1; i < 7; i++) { c.beginPath(); c.moveTo(cx(i), t0); c.lineTo(cx(i), i >= 3 ? y : y - totH); c.stroke(); }
-  let yy = t0; [headH, ...rowH].forEach(h => { yy += h; c.beginPath(); c.moveTo(PAD, yy); c.lineTo(PAD + TW, yy); c.stroke(); });
-  c.strokeStyle = NAVY; c.lineWidth = 2; c.strokeRect(PAD, t0, TW, y - t0);
+  c.fillStyle = '#fff3c4'; c.fillRect(PAD, y, TW, totH);
+  c.fillStyle = NAVY; c.fillRect(PAD, y, TW, 2);
+  c.textAlign = 'right'; c.fillStyle = INK; c.font = `800 ${fs + 2}px ${F}`; c.fillText('Tổng cộng', cx(3) - 14, y + totH/2 + 1);
+  c.textAlign = 'center'; c.font = `800 ${nfs + 2}px ${F}`;
+  c.fillStyle = INK;   c.fillText(String(tV), cx(3) + cw[3]/2, y + totH/2 + 1);
+  c.fillStyle = GREEN; c.fillText(String(tT), cx(4) + cw[4]/2, y + totH/2 + 1);
+  c.fillStyle = RED;   c.fillText(String(tX), cx(5) + cw[5]/2, y + totH/2 + 1);
+  // Đường kẻ dọc chia nhóm cột số
+  c.fillStyle = LINE; [3, 6].forEach(i => c.fillRect(cx(i) - 0.5, t0 + headH, 1, tableH - headH - totH));
+  c.restore();
+  c.strokeStyle = NAVY; c.lineWidth = 1.5; rr(PAD, t0, TW, tableH, 14); c.stroke();
+
+  // Chú thích
+  c.textAlign = 'left'; c.fillStyle = MUTE; c.font = `500 15px ${F}`;
+  c.fillText('Bao bì thực tế = Số lượng sử dụng − Số lượng trả', PAD, t0 + tableH + 26);
 
   const fname = 'Vo_Seduxen_' + info.fileTag + '.png';
   return new Promise(resolve => cv.toBlob(blob => resolve(blob ? { blob, fname, label: info.label, title: 'Vỏ Seduxen ' + info.label, url: URL.createObjectURL(blob) } : null), 'image/png'));
