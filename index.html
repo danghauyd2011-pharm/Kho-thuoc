@@ -8253,7 +8253,6 @@ const HOME = [
     { ic: '🔢', t: 'Vỏ Seduxen', d: 'Đếm vỏ · Nộp BB · Gửi ảnh khoa', live: 'nopbb', go: () => { switchApp(1); switchTab('tab-seduxen'); sed_goSec('data'); } },
     { ic: '💊', t: 'Cơ số Phenobarbital', d: 'Lọ 100 viên tại Nội thần kinh', go: () => { switchApp(1); switchTab('tab-pheno'); } } ] },
   { sec: 'Thẻ kho', bg: '#dbeafe', items: [
-    { ic: '📁', t: 'Nhập dữ liệu kho', d: 'Nạp file xuất, nhập, tồn', go: () => { switchApp(2); goScreen('sc-data'); } },
     { ic: '📊', t: 'Thẻ kho', d: 'Xem, in thẻ kho theo mã', go: () => { switchApp(2); goScreen('sc-the-kho'); } },
     { ic: '📑', t: 'Báo cáo xuất nhập tồn', d: 'Từ ngày – đến ngày, nhóm theo công ty', go: () => { switchApp(2); goScreen('sc-bcxnt'); if (typeof bcxnt_open === 'function') bcxnt_open(); } },
     { ic: '📝', t: 'Kiểm kê', d: 'Biên bản kiểm kê', go: () => { switchApp(2); goScreen('sc-bbkk'); if (typeof renderBBKK === 'function') renderBBKK(); } },
@@ -8274,7 +8273,7 @@ function homeHide(push) {
 }
 function homeGo(i, j) { homeHide(true); HOME[i].items[j].go(); window.scrollTo(0, 0); }
 window.addEventListener('popstate', e => { if (!(e.state && e.state.app)) { document.getElementById('home').classList.add('on'); document.body.classList.add('home-open'); home_render(); } });
-['switchApp', 'switchTab', 'goScreen'].forEach(n => { const o = window[n]; window[n] = function () { if (!FS.restoring) homeHide(true); const r = o.apply(this, arguments); if (n === 'switchApp' && arguments[0] === 4) ss_render(); return r; }; });
+['switchApp', 'switchTab', 'goScreen'].forEach(n => { const o = window[n]; window[n] = function () { if (!FS.restoring && !window.HM_KEEP) homeHide(true); const r = o.apply(this, arguments); if (n === 'switchApp' && arguments[0] === 4) ss_render(); return r; }; });
 function home_render() {
   const g = document.getElementById('hm-grid'); if (!g) return;
   const q = (document.getElementById('hm-q').value || '').trim().toLowerCase();
@@ -8375,15 +8374,13 @@ function hm_processAll() {
   }
   const tm = document.getElementById('cloud-ton-month');
   if (has.tk && tonSource === 'sheet' && cloudConfigured() && !(tm && tm.value)) { hm_loader._open = true; hm_loader(); hm_toast('Hãy chọn tháng tồn đầu kỳ (📦) rồi bấm ⚡ lại.'); return; }
+  window.HM_KEEP = true; if (window.hm_rangeApply) hm_rangeApply(true);
   hm_toast('⚡ Đang xử lý…', 1500);
   const errs = [], ok = [], names = { showErr: 'Thẻ kho', bbhv_showError: 'Sổ trả vỏ', sed_showError: 'Seduxen' }, orig = {};
   Object.keys(names).forEach(k => { orig[k] = window[k]; window[k] = function (m) { errs.push(names[k] + ': ' + m); return orig[k].apply(this, arguments); }; });
   const restore = () => Object.keys(orig).forEach(k => { window[k] = orig[k]; });
   try {
     if (has.tk) {
-      const f = document.getElementById('tk-date-from'), t = document.getElementById('tk-date-to'), pf = f.value, pt = t.value;
-      tk_autoDetectDates();                                   /* lấy khoảng ngày của file */
-      if (pf && pt && pf >= f.value && pt <= t.value) { f.value = pf; t.value = pt; }   /* giữ khoảng bạn đã chọn nếu còn nằm trong file */
       processData(); ok.push('Thẻ kho');
     }
     if (has.bb) { processAll(); ok.push('Sổ trả vỏ'); }
@@ -8394,10 +8391,10 @@ function hm_processAll() {
   const t0 = Date.now(), done = () => {
     const tkDone = !has.tk || errs.some(e => e.indexOf('Thẻ kho') === 0) || (document.getElementById('sc-the-kho') || {}).classList && (document.getElementById('sc-the-kho').classList.contains('active') || document.getElementById('sc-ton').classList.contains('active'));
     if (!tkDone && Date.now() - t0 < 9000) { setTimeout(done, 400); return; }
-    restore();
+    restore(); setTimeout(() => { window.HM_KEEP = false; }, 1200);
     const needTon = has.tk && document.getElementById('sc-ton') && document.getElementById('sc-ton').classList.contains('active');
     if (errs.length) hm_toast('⚠️ ' + errs.join(' · '), 6000);
-    else if (needTon) hm_toast('Thẻ kho cần nhập tồn đầu kỳ bằng tay (mở Nhập dữ liệu kho). Đã xử lý: ' + ok.filter(x => x !== 'Thẻ kho').join(' · '), 6000);
+    else if (needTon) hm_toast('Thẻ kho cần nhập tồn đầu kỳ bằng tay (vào Thẻ kho). Đã xử lý: ' + ok.filter(x => x !== 'Thẻ kho').join(' · '), 6000);
     else hm_toast('✓ Đã xử lý: ' + ok.join(' · '), 4000);
     hm_loader();
   };
@@ -8440,7 +8437,7 @@ function home_fit() {
   const cols = Math.max(2, Math.min(5, Math.floor((W + 8) / 158)));
   const secs = [...h.querySelectorAll('.hm-g')].map(g => g.children.length);
   const rows = secs.reduce((a, n) => a + Math.ceil(n / cols), 0);
-  const fixed = h.querySelector('.hm-top').offsetHeight + h.querySelector('#hm-files').offsetHeight + secs.length * 32 + 30 + rows * 8;
+  const fixed = h.querySelector('.hm-top').offsetHeight + h.querySelector('#hm-files').offsetHeight + ((h.querySelector('#hm-range') || {}).offsetHeight || 0) + 12 + secs.length * 32 + 30 + rows * 8;
   const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - (document.getElementById('topbar') || { offsetHeight: 64 }).offsetHeight - 70;
   const avail = Math.min(h.clientHeight, vh);
   const th = Math.max(54, Math.min(130, Math.floor((avail - fixed) / Math.max(rows, 1))));
@@ -10512,5 +10509,103 @@ html body #tab-bien-ban .notice.n-blue.mt-2 span{color:#6b4a00}
   .tk-q .tq-i{font-size:42px}
 }
 </style>
+<style id="hm-range-css">
+#hm-range{margin:0 0 12px;padding:12px 14px;border-radius:20px;background:#fff;border:1.5px solid #dbe8f6;box-shadow:0 8px 22px -12px rgba(30,63,156,.35);display:grid;grid-template-columns:1fr;gap:10px 14px}
+#hm-range .hr-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#hm-range .hr-t{font-weight:800;font-size:14px;color:#12294a;display:flex;align-items:center;gap:6px}
+#hm-range .hr-q{display:flex;gap:6px;flex-wrap:wrap}
+#hm-range .hr-q button{margin:0;border:1.5px solid #cfe0fb;background:#f4f8ff;color:#27425f;border-radius:999px;padding:6px 14px;font:700 12.5px inherit;font-family:inherit;cursor:pointer;transition:all .15s}
+#hm-range .hr-q button.on{background:linear-gradient(135deg,#0f9d58,#22b573);border-color:transparent;color:#fff;box-shadow:0 6px 14px -6px rgba(15,157,88,.7)}
+#hm-range .hr-f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+#hm-range .hr-go{margin:0;border:0;border-radius:999px;height:44px;padding:0 22px;color:#fff;font:800 14px inherit;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#6d28d9,#c026d3);box-shadow:0 10px 18px -8px rgba(124,58,237,.7);white-space:nowrap}
+#hm-range .hr-go:active{transform:scale(.98)}
+@media (min-width:900px){
+  #hm-range{grid-template-columns:auto minmax(0,1fr) auto;align-items:end;padding:10px 16px}
+  #hm-range .hr-h{flex-direction:column;align-items:flex-start;gap:8px}
+  #hm-range .hr-f{max-width:560px}
+}
+@media (min-width:900px) and (max-height:820px){
+  #home .nx-hero{padding:10px 22px 10px!important;border-radius:20px!important}
+  #home #nx-t{font-size:38px!important;margin:2px 0 0!important}
+  #home #nx-d{font-size:13px!important}
+  #home .nx-chip{font-size:11px!important;padding:2px 10px!important}
+  #hm-range{margin-bottom:8px;padding:8px 14px}
+  #hm-range .field>input[type=date].input{height:38px!important}
+  #hm-range .hr-go{height:38px}
+  html #home .hm-g{grid-auto-rows:56px!important;gap:8px!important}
+  #home .hm-sec{margin:8px 0 4px!important}
+}
+/* Nhãn khoảng xử lý nhỏ ở đầu mỗi tab: bấm để về Trang chủ đổi */
+.rng-note{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:0;padding:5px 12px;border-radius:999px;background:#eef5ff;border:1.5px solid #cfe0fb;color:#1e3a5f;font:700 12px/1.2 inherit;font-family:inherit;cursor:pointer;width:fit-content}
+.rng-note i{font-style:normal;font-weight:600;color:#64748b}
+/* Các ô lọc ngày riêng từng tab → thay bằng khoảng thời gian ở Trang chủ */
+#tab-so-tra>.slabel:has(+ .card #date-from),#tab-so-tra>.card:has(#date-from){display:none!important}
+#tab-seduxen .slabel:has(+ .card #sed-mode-month),#tab-seduxen .card:has(#sed-mode-month){display:none!important}
+#tab-bien-ban #daily-content .date-pair{display:none!important}
+#sc-bcxnt .card-p>div:has(#bcx-month),#sc-bcxnt .date-range-row:has(#bcx-from){display:none!important}
+#sb-sc-data{display:none!important}
+body #app-bbhv #tab-so-tra>#process-btn{grid-column:1/-1}
+</style>
+<script>
+/* Khoảng thời gian xử lý dùng chung (Trang chủ) → đồng bộ vào ô ngày cũ của từng tab, nên logic xử lý cũ giữ nguyên */
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var KEY='hm_range_v1', st={mode:'this',from:'',to:''};
+  try{var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&o.mode)st=o;}catch(e){}
+  var pad=function(n){return String(n).padStart(2,'0')};
+  function monthRange(off){var n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+off,1),y=d.getFullYear(),m=d.getMonth()+1;return [y+'-'+pad(m)+'-01',y+'-'+pad(m)+'-'+pad(new Date(y,m,0).getDate())];}
+  function fmt(v){return v?v.split('-').reverse().join('/'):'…';}
+  function fileRange(){
+    try{ if(typeof xuatWB!=='undefined'&&xuatWB&&nhapWB&&typeof tk_autoDetectDates==='function'){ tk_autoDetectDates(); var f=$('tk-date-from'),t=$('tk-date-to'); if(f&&f.value&&t&&t.value)return [f.value,t.value]; } }catch(e){}
+    return ['',''];
+  }
+  function setv(id,v){var e=$(id); if(e)e.value=v;}
+  function push(f,t){
+    ['date-from','sed-date-from','tk-date-from','bcx-from'].forEach(function(i){setv(i,f)});
+    ['date-to','sed-date-to','tk-date-to','bcx-to'].forEach(function(i){setv(i,t)});
+    try{ sedFilterMode='range'; }catch(e){}
+    try{ if(typeof tkValidateTon==='function')tkValidateTon(); }catch(e){}
+    var m=$('bcx-month'); if(m)m.value=(f&&t&&f.slice(0,7)===t.slice(0,7))?f.slice(0,7):'';
+    document.querySelectorAll('.rng-note b').forEach(function(b){b.textContent=(f||t)?fmt(f)+' → '+fmt(t):'Toàn bộ file'});
+  }
+  function apply(resolve){
+    var f=st.from,t=st.to;
+    if(st.mode==='this'){var r=monthRange(0);f=r[0];t=r[1];}
+    else if(st.mode==='last'){var r2=monthRange(-1);f=r2[0];t=r2[1];}
+    else if(st.mode==='all'){ if(resolve||!f){var r3=fileRange(); if(r3[0]){f=r3[0];t=r3[1];} else if(resolve){f='';t='';}} }
+    st.from=f;st.to=t;
+    setv('hm-from',f);setv('hm-to',t);
+    document.querySelectorAll('#hm-range .hr-q button').forEach(function(b){b.classList.toggle('on',b.dataset.q===st.mode)});
+    push(f,t);
+    try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
+  }
+  window.hm_rangeApply=apply;
+  function build(){
+    if($('hm-range'))return true;
+    var g=$('hm-grid'); if(!g)return false;
+    var d=document.createElement('div'); d.id='hm-range';
+    d.innerHTML='<div class="hr-h"><span class="hr-t">📅 Khoảng thời gian xử lý</span><div class="hr-q"><button type="button" data-q="this">Tháng này</button><button type="button" data-q="last">Tháng trước</button><button type="button" data-q="all">Tất cả</button></div></div>'+
+      '<div class="hr-f"><div class="field"><label class="field-label">Từ ngày</label><input type="date" class="input" id="hm-from"></div><div class="field"><label class="field-label">Đến ngày</label><input type="date" class="input" id="hm-to"></div></div>'+
+      '<button type="button" class="hr-go" id="hm-go" title="Xử lý tất cả các tab theo khoảng thời gian đã chọn">⚡ Xử lý tất cả</button>';
+    g.parentNode.insertBefore(d,g);
+    d.querySelectorAll('.hr-q button').forEach(function(b){b.addEventListener('click',function(){st.mode=b.dataset.q; if(st.mode==='all'){st.from='';st.to='';} apply(true);});});
+    ['hm-from','hm-to'].forEach(function(i){$(i).addEventListener('change',function(){st.mode='custom';st.from=$('hm-from').value;st.to=$('hm-to').value;apply(false);});});
+    $('hm-go').addEventListener('click',function(){ if(typeof hm_processAll==='function')hm_processAll(); });
+    // nhãn nhỏ đầu mỗi tab
+    [['tab-so-tra'],['tab-bien-ban'],['sed-sec-data'],['sc-bcxnt']].forEach(function(a){
+      var c=$(a[0]); if(!c||c.querySelector('.rng-note'))return;
+      var n=document.createElement('button'); n.type='button'; n.className='rng-note'; n.title='Khoảng thời gian đặt ở Trang chủ — bấm để đổi';
+      n.innerHTML='📅 <b></b> <i>· đổi ở Trang chủ</i>'; n.addEventListener('click',function(){ if(typeof homeShow==='function')homeShow(); });
+      c.insertBefore(n,c.firstChild);
+    });
+    apply(false);
+    if(typeof home_fit==='function')home_fit();
+    return true;
+  }
+  var tries=0, iv=setInterval(function(){ if(build()||++tries>40)clearInterval(iv); },250);
+  // "Tất cả": khi file được nạp sau thì tự lấy khoảng ngày của file
+  setInterval(function(){ if(st.mode==='all'&&!st.from&&$('hm-range'))apply(true); },1500);
+})();
+</script>
 </body>
 </html>
