@@ -10413,24 +10413,8 @@ html body .sed-steps button{font-size:var(--u-body)}
 <style id="bb-tk-redesign">
 /* ═══ Biên Bản: bỏ "Dữ liệu sẵn sàng" · khoảng ngày dạng 1 thanh gọn đẹp ═══ */
 #bb-data-status{display:none!important}
-#tab-bien-ban #daily-content .date-pair{display:flex!important;align-items:stretch;gap:0;padding:4px;margin-bottom:10px!important;background:linear-gradient(135deg,#f3f7ff,#eefaf5);border:1.5px solid var(--border);border-radius:16px;box-shadow:inset 0 1px 0 #fff}
-#tab-bien-ban #daily-content .date-pair .field{flex:1 1 0;min-width:0;position:relative;margin:0;padding:6px 12px 4px;display:flex;flex-direction:column;gap:0}
-#tab-bien-ban #daily-content .date-pair .field+.field{border-left:1.5px dashed rgba(100,116,139,.35)}
-#tab-bien-ban #daily-content .date-pair .field:first-child::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:#fff;border:1.5px solid var(--border);color:var(--t2);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;z-index:2}
-#tab-bien-ban #daily-content .date-pair .field-label{font-size:10.5px!important;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--t3,#8a94ab);margin:0}
-#tab-bien-ban #daily-content .date-pair .input{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;height:30px!important;min-height:0!important;width:100%;min-width:0;font-size:15px!important;font-weight:800;color:var(--t1);text-align:left}
-#tab-bien-ban #daily-content .date-pair .input:focus{outline:0}
-#tab-bien-ban #daily-content .date-pair .field:focus-within{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(30,63,156,.12)}
 
 /* ═══ Thẻ Kho: 3 ô bấm nhanh (Kiểm kê · Báo cáo XNT · Cơ số tủ trực) ═══ */
-.tk-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tk-q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:14px;border:1.5px solid;font:800 11.5px/1.2 inherit;font-family:inherit;cursor:pointer;text-align:center;transition:transform .12s,box-shadow .12s}
-.tk-q:active{transform:scale(.97)}
-.tk-q .tq-i{font-size:20px;line-height:1}
-.tk-q-g{background:#effaf4;border-color:#b9e6cf;color:#0f7a4f}
-.tk-q-b{background:#eef4ff;border-color:#c3d6fb;color:#1d4ed8}
-.tk-q-o{background:#fff6ec;border-color:#fbd5ac;color:#c2570c}
-.tk-q:hover{box-shadow:0 4px 12px rgba(13,27,64,.12)}
 
 /* ═══ Bảng thẻ kho xem trước: cột sát nhau, kẻ ô rõ để chép không nhầm dòng ═══ */
 .tkv-table td,.tkv-table th{border-bottom:1px solid #dfe5f2;border-right:1px solid #edf0f7}
@@ -10439,9 +10423,6 @@ html body .sed-steps button{font-size:var(--u-body)}
 .tkv-table tbody tr:hover td{box-shadow:inset 0 0 0 999px rgba(250,204,21,.20)}
 
 @media (min-width:900px){
-  .tk-quick{grid-template-columns:repeat(3,auto);justify-content:start;gap:8px}
-  .tk-q{flex-direction:row;gap:8px;padding:0 16px;height:36px;font-size:12.5px}
-  .tk-q .tq-i{font-size:16px}
 
   /* Chọn thuốc (trái, dính) · Thẻ kho xem trước (phải) */
   body #app-tk #sc-the-kho.screen.active{grid-template-columns:290px minmax(0,1fr);gap:8px 14px;align-items:start}
@@ -10481,12 +10462,55 @@ html body .sed-steps button{font-size:var(--u-body)}
     sc.insertBefore(w,document.getElementById('tk-stats').nextSibling);
     [[b1,'📋','Kiểm kê','Biên bản kiểm kê cuối tháng','g'],[b3,'📑','Báo cáo XNT','Báo cáo xuất nhập tồn (từ ngày – đến ngày)','b'],[b2,'📦','Cơ số tủ trực','Sổ cơ số tủ trực — khoa đang ứng bao nhiêu','o']].forEach(function(x){
       var b=x[0];b.className='tk-q tk-q-'+x[4];b.removeAttribute('style');b.title=x[3];b.setAttribute('aria-label',x[3]);
-      b.innerHTML='<span class="tq-i">'+x[1]+'</span><span>'+x[2]+'</span>';w.appendChild(b);
+      b.innerHTML='<span class="tq-i">'+x[1]+'</span><span class="tq-n">'+x[2]+'</span>';w.appendChild(b);
     });
     return true;
   }
   var iv=setInterval(function(){ if(build())clearInterval(iv); },400);
 })();
 </script>
+<style id="ui-date-tiles">
+/* ═══ KHOẢNG NGÀY (dùng chung mọi tab): 2 ô viên thuốc có biểu tượng lịch ═══ */
+.date-pair,.date-range-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.field:has(>input[type=date]) .field-label,.field:has(>input[type=date])>label{display:flex;align-items:center;gap:7px;font-size:13px!important;font-weight:800;color:#1e3a5f;letter-spacing:0;text-transform:none;margin:0 0 6px 4px}
+.field:has(>input[type=date]) .field-label::before,.field:has(>input[type=date])>label::before{content:"";width:18px;height:18px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a78c2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18'/%3E%3Ccircle cx='8' cy='14' r='.8'/%3E%3Ccircle cx='12' cy='14' r='.8'/%3E%3Ccircle cx='16' cy='14' r='.8'/%3E%3C/svg%3E") center/contain no-repeat}
+.field>input[type=date].input{width:100%;min-width:0;height:44px!important;border-radius:999px!important;background:#eef5ff!important;border:1.5px solid #d2e1fa!important;box-shadow:0 2px 6px rgba(74,120,194,.08)!important;padding:0 14px!important;text-align:center;font-size:14.5px!important;font-weight:700;color:#12294a;box-sizing:border-box}
+.field>input[type=date].input:focus{border-color:#3b82f6!important;background:#fff!important;box-shadow:0 0 0 3px rgba(59,130,246,.16)!important;outline:0}
+
+/* ═══ Biên Bản: nút thao tác, chip ngày có vòng tròn chọn, thẻ gợi ý ═══ */
+html body #tab-bien-ban #daily-content>.card{border-radius:22px}
+html body #tab-bien-ban .chip-actions .btn{border-radius:999px!important;background:#fff!important;border:1.5px solid #dbe6f5!important;color:#27425f!important;box-shadow:0 2px 6px rgba(15,36,56,.06);font-weight:700}
+html body #tab-bien-ban #btn-merge-chips{background:linear-gradient(135deg,#0f9d58,#22b573)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 6px 14px -6px rgba(15,157,88,.7)}
+html body #tab-bien-ban #btn-reset-chips{border-color:#22a06b!important;color:#0f7a4f!important}
+html body #tab-bien-ban .chip-bar{background:linear-gradient(180deg,#f4f9ff,#f1f8f6);border:1.5px solid #dbe8f6;border-radius:20px}
+html body #tab-bien-ban .date-chip{position:relative;padding:7px 30px 7px 10px!important;border-radius:999px!important;background:#fff;border:1.5px solid #cfe0fb;color:#334e73;font-weight:700;justify-content:center}
+html body #tab-bien-ban .date-chip::after{content:"";position:absolute;right:8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;border:1.8px solid #b4c6e4;background:#fff;box-sizing:border-box}
+html body #tab-bien-ban .date-chip.weekend{background:#fff5ee;border-color:#ffd2b3;color:#d9480f}
+html body #tab-bien-ban .date-chip.weekend::after{border-color:#f5b992}
+html body #tab-bien-ban .date-chip.selected{background:#e6f7ee;border-color:#35b57a;color:#0f7a4f}
+html body #tab-bien-ban .date-chip.selected::after{background:#22a06b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/10px no-repeat;border-color:#22a06b}
+html body #tab-bien-ban .date-chip.weekend.selected{background:#ffe6d6;border-color:#f97316;color:#c2410c}
+html body #tab-bien-ban .date-chip.weekend.selected::after{background-color:#f97316;border-color:#f97316}
+html body #tab-bien-ban .notice.n-blue.mt-2{background:linear-gradient(135deg,#fff8e1,#fff1cc);border:1.5px solid #f6dfa0;border-radius:18px;color:#6b4a00;align-items:center}
+html body #tab-bien-ban .notice.n-blue.mt-2 span{color:#6b4a00}
+
+/* ═══ Thẻ Kho: 3 ô chức năng kiểu thẻ trang chủ (nền gradient, chữ trắng, icon mờ bên phải) ═══ */
+.tk-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tk-q{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border:0;border-radius:18px;padding:12px 10px 12px 14px;min-height:64px;color:#fff;background:var(--cg);box-shadow:0 10px 18px -8px var(--cs);font-family:inherit;text-align:left;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease;-webkit-tap-highlight-color:transparent}
+.tk-q:hover{transform:translateY(-2px);box-shadow:0 14px 22px -8px var(--cs)}
+.tk-q:active{transform:scale(.97)}
+.tk-q-g{--cg:linear-gradient(135deg,#2ed06a,#52e1a3);--cs:rgba(46,208,106,.55)}
+.tk-q-b{--cg:linear-gradient(135deg,#1e8fff,#14b8f7);--cs:rgba(30,143,255,.5)}
+.tk-q-o{--cg:linear-gradient(135deg,#f08a12,#f3c40c);--cs:rgba(240,138,18,.55)}
+.tk-q .tq-n{position:relative;z-index:1;font-size:14px;font-weight:800;line-height:1.2;letter-spacing:-.1px;text-shadow:0 1px 2px rgba(0,0,0,.14)}
+.tk-q .tq-n::after{content:"";display:block;width:18px;height:3px;border-radius:2px;background:rgba(255,255,255,.6);margin-top:6px}
+.tk-q .tq-i{position:absolute;right:4px;top:50%;transform:translateY(-50%) rotate(-8deg);font-size:40px;line-height:1;filter:brightness(0);opacity:.17;pointer-events:none}
+@media (min-width:900px){
+  .tk-quick{grid-template-columns:repeat(3,minmax(0,210px));justify-content:start;gap:10px}
+  .tk-q{min-height:56px;padding:10px 12px 10px 16px}
+  .tk-q .tq-n{font-size:14.5px}
+  .tk-q .tq-i{font-size:42px}
+}
+</style>
 </body>
 </html>
