@@ -10647,8 +10647,71 @@ body #app-bbhv #tab-so-tra>#process-btn{grid-column:1/-1}
   body #app-tk #tk-picker .drug-item.selected{background:#e3ecff;border-color:var(--c1);box-shadow:0 0 0 2px rgba(37,99,235,.18)}
   body #app-tk #tk-picker .drug-name{font-size:12.5px;font-weight:800;line-height:1.2;-webkit-line-clamp:2}
   body #app-tk #tk-picker .drug-code{font-size:10px;margin-top:2px}
-  body #app-tk #tk-preview-area .tkv{max-width:1100px}
+  body:has(#app-tk.active #sc-the-kho.active) .content-area{padding-left:12px!important}
+  /* Bảng thẻ kho: rộng hết cỡ, KHÔNG cuộn trong khung nhỏ → tiêu đề cột luôn dính ngay dưới thanh trên cùng khi cuộn trang */
+  body #app-tk #tk-preview-area .tkv{max-width:none;overflow:clip}
+  body #app-tk #tk-preview-area .tkv-scroll{max-height:none;overflow:visible}
+  body #app-tk #tk-preview-area .tkv-table thead th{position:sticky;top:calc(var(--topbar-h) + 14px);z-index:20}
+  /* tay nắm kéo đổi độ rộng cột */
+  .tkv-table thead th .tkv-rz{position:absolute;top:0;right:0;width:9px;height:100%;cursor:col-resize;touch-action:none;z-index:5;border-right:1px solid rgba(255,255,255,.35)}
+  .tkv-table thead th .tkv-rz:hover,.tkv-table thead th .tkv-rz.on{background:rgba(255,255,255,.35);border-right-color:#fff}
+  body.tkv-dragging,body.tkv-dragging *{cursor:col-resize!important;user-select:none!important}
 }
+@media (max-width:899px){.tkv-table thead th .tkv-rz{display:none}}
 </style>
+<script id="tkv-col-resize">
+/* Thẻ kho (PC): kéo đổi độ rộng từng cột, nhớ trong localStorage (bấm đúp vào tay nắm = trả về mặc định) */
+(function(){
+  var KEY='tkv_colw_v1', DEF=[13,27,10,10,12,28], MINS=[9,12,5,5,6,8];
+  var mq=window.matchMedia('(min-width:900px)');
+  function load(){
+    try{
+      var a=JSON.parse(localStorage.getItem(KEY));
+      if(Array.isArray(a)&&a.length===DEF.length&&a.every(function(n){return typeof n==='number'&&isFinite(n)&&n>0;})){
+        var t=a.reduce(function(x,y){return x+y;},0); return a.map(function(n){return n*100/t;});
+      }
+    }catch(e){}
+    return DEF.slice();
+  }
+  function save(w){ try{localStorage.setItem(KEY,JSON.stringify(w.map(function(n){return +n.toFixed(2);})));}catch(e){} }
+  function apply(tbl,w){ var c=tbl.querySelectorAll('col'); for(var i=0;i<c.length&&i<w.length;i++) c[i].style.width=w[i]+'%'; }
+  function init(){
+    var tbl=document.querySelector('#a4-page .tkv-table'); if(!tbl) return;
+    var cols=tbl.querySelectorAll('col'), ths=tbl.querySelectorAll('thead th');
+    if(!mq.matches){ for(var k=0;k<cols.length;k++) cols[k].style.width=''; tbl.removeAttribute('data-rz'); return; }
+    if(tbl.getAttribute('data-rz')) return;
+    tbl.setAttribute('data-rz','1');
+    var w=load(); apply(tbl,w);
+    for(var i=0;i<ths.length-1;i++) (function(i){
+      var h=document.createElement('span'); h.className='tkv-rz'; h.title='Kéo để đổi độ rộng cột · bấm đúp để đặt lại mặc định';
+      ths[i].appendChild(h);
+      h.addEventListener('dblclick',function(e){ e.stopPropagation(); w=DEF.slice(); apply(tbl,w); save(w); });
+      h.addEventListener('pointerdown',function(e){
+        e.preventDefault(); e.stopPropagation();
+        var x0=e.clientX, tw=tbl.getBoundingClientRect().width||1, w0=w.slice(), sum=w0[i]+w0[i+1];
+        h.setPointerCapture&&h.setPointerCapture(e.pointerId); h.classList.add('on'); document.body.classList.add('tkv-dragging');
+        function mv(ev){
+          var a=w0[i]+(ev.clientX-x0)*100/tw;
+          a=Math.max(MINS[i],Math.min(sum-MINS[i+1],a));
+          w=w0.slice(); w[i]=a; w[i+1]=sum-a; apply(tbl,w);
+        }
+        function up(){
+          h.removeEventListener('pointermove',mv); h.removeEventListener('pointerup',up); h.removeEventListener('pointercancel',up);
+          h.classList.remove('on'); document.body.classList.remove('tkv-dragging'); save(w);
+        }
+        h.addEventListener('pointermove',mv); h.addEventListener('pointerup',up); h.addEventListener('pointercancel',up);
+      });
+      h.addEventListener('click',function(e){ e.stopPropagation(); });
+    })(i);
+  }
+  function boot(){
+    var pg=document.getElementById('a4-page');
+    if(pg) new MutationObserver(init).observe(pg,{childList:true});
+    if(mq.addEventListener) mq.addEventListener('change',init); else if(mq.addListener) mq.addListener(init);
+    init();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
 </body>
 </html>
