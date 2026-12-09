@@ -10630,5 +10630,24 @@ body #app-bbhv #tab-so-tra>#process-btn{grid-column:1/-1}
   setInterval(function(){ if(st.mode==='all'&&!st.from&&$('hm-range'))apply(true); },1500);
 })();
 </script>
+<style id="tk-pc-sidebar-list">
+/* ═══ Thẻ kho (PC): danh sách thuốc luôn hiện đầy đủ ở cột trái — không cần bấm ▾ ◀ ▶, không cuộn ═══ */
+@media (min-width:900px){
+  body #app-tk #sc-the-kho.screen.active{grid-template-columns:330px minmax(0,1fr)}
+  body #app-tk #tk-picker{padding:8px;border-radius:16px}
+  body #app-tk #tk-picker .tk-pk-bar{display:none!important}
+  body #app-tk #tk-picker .tk-pk-panel,
+  body #app-tk #tk-picker .tk-pk-panel:not(.open){display:block!important;margin-top:0}
+  body #app-tk #tk-picker .tk-pk-panel .drug-list{display:flex;flex-direction:column;gap:5px;grid-template-columns:none;
+    max-height:calc(100dvh - var(--topbar-h) - 90px);overflow-y:auto;padding:2px}
+  body #app-tk #tk-picker .drug-item{padding:7px 10px;gap:9px;border-radius:11px;position:relative;flex-shrink:0}
+  body #app-tk #tk-picker .drug-item:hover{background:#f1f5ff;border-color:#9db6f5}
+  body #app-tk #tk-picker .drug-item.selected{background:#e3ecff;border-color:var(--c1);box-shadow:0 0 0 2px rgba(37,99,235,.18)}
+  body #app-tk #tk-picker .drug-item.selected::after{content:'▶';position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--c1)}
+  body #app-tk #tk-picker .drug-name{font-size:13px;font-weight:800;line-height:1.25;-webkit-line-clamp:2}
+  body #app-tk #tk-picker .drug-info{padding-right:14px}
+  body #app-tk #tk-picker .drug-code{font-size:10.5px}
+}
+</style>
 </body>
 </html>
