@@ -10713,5 +10713,50 @@ body #app-bbhv #tab-so-tra>#process-btn{grid-column:1/-1}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<style id="tk-tiles-zebra">
+/* ═══ Ô thuốc (cột trái): mỗi thuốc 1 màu riêng, chữ Be Vietnam Pro dễ đọc ═══ */
+@media (min-width:900px){
+  body #app-tk #tk-picker .drug-item:nth-child(12n+1){--h:210}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+2){--h:150}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+3){--h:28}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+4){--h:280}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+5){--h:340}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+6){--h:175}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+7){--h:48}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+8){--h:250}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+9){--h:95}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+10){--h:355}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+11){--h:195}
+  body #app-tk #tk-picker .drug-item:nth-child(12n+12){--h:315}
+  body #app-tk #tk-picker .drug-item{--h:210;font-family:'Be Vietnam Pro',var(--f);min-height:58px;padding:8px 12px 8px 14px;gap:10px;border-radius:12px;
+    background:linear-gradient(135deg,hsl(var(--h) 100% 97%),hsl(var(--h) 90% 92%));
+    border:1.5px solid hsl(var(--h) 70% 82%);box-shadow:inset 5px 0 0 hsl(var(--h) 72% 52%),0 1px 3px rgba(15,27,77,.06);
+    transition:transform .12s,box-shadow .12s,background .12s}
+  body #app-tk #tk-picker .drug-item:hover{transform:translateY(-1px);background:linear-gradient(135deg,hsl(var(--h) 100% 95%),hsl(var(--h) 92% 88%));
+    border-color:hsl(var(--h) 70% 65%);box-shadow:inset 5px 0 0 hsl(var(--h) 72% 48%),0 4px 10px hsl(var(--h) 70% 50%/.22)}
+  body #app-tk #tk-picker .drug-dot{display:none}
+  body #app-tk #tk-picker .drug-name{font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:-.1px;line-height:1.25;color:hsl(var(--h) 55% 18%)}
+  body #app-tk #tk-picker .drug-code{font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.2px;margin-top:3px;color:hsl(var(--h) 35% 38%);font-variant-numeric:tabular-nums}
+  /* ô đang chọn: nền màu đậm, chữ trắng */
+  body #app-tk #tk-picker .drug-item.selected{background:linear-gradient(135deg,hsl(var(--h) 78% 52%),hsl(calc(var(--h) + 18) 80% 40%));
+    border-color:hsl(var(--h) 80% 34%);box-shadow:inset 5px 0 0 rgba(255,255,255,.55),0 6px 14px hsl(var(--h) 80% 40%/.38)}
+  body #app-tk #tk-picker .drug-item.selected .drug-name{color:#fff}
+  body #app-tk #tk-picker .drug-item.selected .drug-code{color:rgba(255,255,255,.88)}
+  body #app-tk #tk-picker .drug-item.selected::after{content:'●';position:absolute;right:10px;top:8px;font-size:9px;color:#fff;transform:none}
+}
+/* ═══ Bảng thẻ kho: dòng xen kẽ 2 sắc độ (theo từng loại dòng) — thấy ngay, không cần rê chuột ═══ */
+body #app-tk .tkv-table tbody tr td{border-bottom:1px solid #c9d3ee}
+body #app-tk .tkv-table tbody tr:nth-child(odd) td{background:#ffffff}
+body #app-tk .tkv-table tbody tr:nth-child(even) td{background:#e8eefc}
+body #app-tk .tkv-table tbody tr.tkr-nhap:nth-child(odd) td{background:#e9f9ef}
+body #app-tk .tkv-table tbody tr.tkr-nhap:nth-child(even) td{background:#c6edd4}
+body #app-tk .tkv-table tbody tr.tkr-tra:nth-child(odd) td{background:#fff7e3}
+body #app-tk .tkv-table tbody tr.tkr-tra:nth-child(even) td{background:#fde2ae}
+body #app-tk .tkv-table tbody tr.tkr-pm:nth-child(odd) td{background:#f3eeff}
+body #app-tk .tkv-table tbody tr.tkr-pm:nth-child(even) td{background:#dccffa}
+body #app-tk .tkv-table tbody tr.tkr-kk:nth-child(odd) td{background:#f1f3f8}
+body #app-tk .tkv-table tbody tr.tkr-kk:nth-child(even) td{background:#dde3ee}
+body #app-tk .tkv-table tbody tr.tk-sel td{background:#fff3bf!important}
+</style>
 </body>
 </html>
