@@ -10695,7 +10695,7 @@ body #app-bbhv #tab-so-tra>#process-btn{grid-column:1/-1}
   function init(){
     var tbl=document.querySelector('#a4-page .tkv-table'); if(!tbl) return;
     var cols=tbl.querySelectorAll('col'), ths=tbl.querySelectorAll('thead th');
-    if(!mq.matches||document.documentElement.classList.contains('ip-frame')){ for(var k=0;k<cols.length;k++) cols[k].style.width=''; tbl.removeAttribute('data-rz'); return; }
+    if(!(mq.matches||document.documentElement.classList.contains('ip-frame'))){ for(var k=0;k<cols.length;k++) cols[k].style.width=''; tbl.removeAttribute('data-rz'); return; }
     if(tbl.getAttribute('data-rz')) return;
     tbl.setAttribute('data-rz','1');
     var w=load(); apply(tbl,w);
@@ -10804,29 +10804,31 @@ body #app-tk .tkv-table tbody tr.tk-sel td{background:#fff3bf!important}
 @media (min-width:900px) and (max-width:1199px){ #tb-inline .hr-q{display:none} }
 </style>
 <style id="ip-frame-css">
-/* ═══ Giao diện iPhone Pro Max NGAY TRONG TAB HIỆN TẠI (bấm 📱 để bật/tắt, Esc để thoát) ═══ */
-#ip-btn{display:none;flex:none;height:32px;padding:0 10px;margin:0 6px 0 0;border:1px solid rgba(255,255,255,.55);border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;font-weight:800;line-height:1;cursor:pointer}
+/* ═══ Giao diện iPad Pro 13" (1366×1024) NGAY TRONG TAB HIỆN TẠI — bấm "iPad" để bật/tắt, Esc để thoát ═══
+   Khung luôn có kích thước logic đúng iPad Pro nên mọi bảng/chức năng dùng đúng bố cục PC (≥1024px), chỉ được thu phóng vừa màn hình. */
+#ip-btn{display:none;flex:none;height:32px;padding:0 11px;margin:0 6px 0 0;border:1px solid rgba(255,255,255,.55);border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:12.5px;font-weight:800;font-family:inherit;line-height:1;cursor:pointer}
 #ip-btn:hover{background:rgba(255,255,255,.32)}
 @media (min-width:900px){#ip-btn{display:block}}
-#ip-exit{display:none}
+#ip-ctl{display:none}
 html.ip-frame{background:radial-gradient(circle at 50% 30%,#1b2440,#070b16 70%)!important;overflow:hidden!important;--topbar-h:0px}
 html.ip-frame body{height:100vh!important;min-height:0!important;overflow:hidden!important;display:flex;justify-content:center;align-items:center;background:transparent!important}
-html.ip-frame #zoom-root{position:relative;flex:none;width:var(--ipw)!important;height:var(--iph)!important;max-width:none!important;zoom:1!important;transform:translateZ(0);overflow:hidden;
-  border-radius:46px;box-shadow:0 0 0 9px #0b0b10,0 0 0 11px #4b5160,0 28px 80px rgba(0,0,0,.7);display:flex;flex-direction:column;background:var(--bg,#f1f4f9)}
-html.ip-frame #zoom-root::before{content:'';position:absolute;top:9px;left:50%;transform:translateX(-50%);width:96px;height:27px;border-radius:99px;background:#000;z-index:99999;pointer-events:none}
-html.ip-frame #topbar{position:relative!important;top:auto!important;flex:none;height:var(--ipbar)!important;box-sizing:border-box;padding-top:30px!important;margin:0!important;border-radius:0!important}
+html.ip-frame #zoom-root{position:relative;flex:none;width:var(--ipw)!important;height:var(--iph)!important;max-width:none!important;zoom:1!important;
+  transform:scale(var(--ips,1));transform-origin:center center;overflow:hidden;border-radius:30px;display:flex;flex-direction:column;background:var(--bg,#f1f4f9);
+  box-shadow:0 0 0 12px #0b0b10,0 0 0 14px #4b5160,0 30px 90px rgba(0,0,0,.7)}
+html.ip-frame #topbar{position:relative!important;top:auto!important;flex:none;height:var(--ipbar)!important;box-sizing:border-box;margin:0!important;border-radius:0!important}
 html.ip-frame #zoom-root .app-shell{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 html.ip-frame #home{top:var(--ipbar)!important}
-html.ip-frame .tb-zoom,html.ip-frame #u-badge{display:none!important}
 html.ip-frame #ip-btn{display:block!important}
-html.ip-frame #ip-exit{display:block;position:fixed;top:14px;right:16px;z-index:100000;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 14px;font:700 12.5px 'Be Vietnam Pro',sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
-html.ip-frame #ip-exit:hover{background:rgba(255,255,255,.28)}
+html.ip-frame body #app-tk #sc-the-kho.screen.active{grid-template-columns:minmax(400px,410px) minmax(0,1fr)!important}
+html.ip-frame #ip-ctl{display:flex;gap:8px;position:fixed;top:10px;right:14px;z-index:100000}
+html.ip-frame #ip-ctl button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:7px 14px;font:700 12.5px 'Be Vietnam Pro',sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+html.ip-frame #ip-ctl button:hover{background:rgba(255,255,255,.28)}
 </style>
 <script id="ip-frame-js">
 (function(){
-  var R=430/932, KEY='ip_frame', MARGIN=26, on=false, orig=new WeakMap(), root=document.documentElement;
+  var KEY='ip_frame', SZ={l:[1366,1024],p:[1024,1366]}, MARGIN=26, on=false, mode='l', orig=new WeakMap(), root=document.documentElement;
   function $(i){return document.getElementById(i)}
-  /* Chrome đánh giá @media theo cả cửa sổ → viết lại các điều kiện min/max-width theo bề rộng khung iPhone, nên app tự dùng bố cục điện thoại */
+  /* Viết lại @media min/max-width theo bề rộng logic của iPad (1366 hoặc 1024) thay vì bề rộng cửa sổ Chrome */
   function evalPart(t,W){
     var s=t.replace(/^\s*(only\s+)?(screen|all)\b\s*(and\b)?/i,'').trim(); if(/^not\b/i.test(s))return null;
     var feats=s.match(/\([^)]*\)/g)||[], rest=s.replace(/\([^)]*\)/g,'').replace(/\band\b/gi,'').trim(); if(rest)return null;
@@ -10836,53 +10838,51 @@ html.ip-frame #ip-exit:hover{background:rgba(255,255,255,.28)}
     }
     return true;
   }
-  function walk(rules,W){
+  function walk(rules,W,undo){
     for(var i=0;i<rules.length;i++){
       var r=rules[i];
       if(r.type===4&&r.media){
         if(!orig.has(r))orig.set(r,r.media.mediaText);
-        var parts=orig.get(r).split(','),res=parts.map(function(x){return evalPart(x,W)});
-        if(res.indexOf(null)===-1)r.media.mediaText=res.indexOf(true)>-1?'all':'not all'; else r.media.mediaText=orig.get(r);
+        if(undo){ r.media.mediaText=orig.get(r); }
+        else{ var res=orig.get(r).split(',').map(function(x){return evalPart(x,W);});
+          r.media.mediaText=res.indexOf(null)>-1?orig.get(r):(res.indexOf(true)>-1?'all':'not all'); }
       }
-      if(r.cssRules&&r.cssRules.length)walk(r.cssRules,W);
+      if(r.cssRules&&r.cssRules.length)walk(r.cssRules,W,undo);
     }
   }
-  function walkSheets(W){ for(var i=0;i<document.styleSheets.length;i++){ try{walk(document.styleSheets[i].cssRules,W);}catch(e){} } }
-  function restore(){
-    for(var i=0;i<document.styleSheets.length;i++){try{(function rs(rules){for(var j=0;j<rules.length;j++){var r=rules[j]; if(r.type===4&&orig.has(r))r.media.mediaText=orig.get(r); if(r.cssRules&&r.cssRules.length)rs(r.cssRules);}})(document.styleSheets[i].cssRules);}catch(e){}}
+  function sheets(W,undo){ for(var i=0;i<document.styleSheets.length;i++){ try{walk(document.styleSheets[i].cssRules,W,undo);}catch(e){} } }
+  function fit(){   /* thu phóng khung vừa cửa sổ: iPad cao bằng chiều cao màn hình */
+    var d=SZ[mode], k=Math.min((window.innerWidth-28)/d[0],(window.innerHeight-MARGIN)/d[1]);
+    root.style.setProperty('--ipw',d[0]+'px'); root.style.setProperty('--iph',d[1]+'px'); root.style.setProperty('--ips',k.toFixed(4));
   }
+  function poke(){ setTimeout(function(){window.dispatchEvent(new Event('resize'));if(window.tkvColInit){document.querySelectorAll('.tkv-table').forEach(function(t){t.removeAttribute('data-rz');});window.tkvColInit();}},150); }
   var scrollOrig=null;
-  function size(){
-    var H=window.innerHeight-MARGIN, W=Math.round(H*R);
-    root.style.setProperty('--iph',H+'px'); root.style.setProperty('--ipw',W+'px'); return W;
-  }
-  function bar(){ var t=$('topbar'); if(t){ root.style.setProperty('--ipbar',(t.getBoundingClientRect().height)+'px'); } }
-  function refresh(){ var W=size(); walkSheets(W); setTimeout(bar,60); setTimeout(function(){window.dispatchEvent(new Event('resize'));if(window.tkvColInit)window.tkvColInit();},120); }
-  function enable(){
-    if(on)return; var th=parseFloat(getComputedStyle(root).getPropertyValue('--topbar-h'))||56;
-    root.style.setProperty('--ipbar',(th+30)+'px');
-    on=true; root.classList.add('ip-frame'); document.querySelectorAll('.tkv-table').forEach(function(t){t.removeAttribute('data-rz');});
-    refresh();
-    var sh=document.querySelector('#zoom-root .app-shell');
-    if(!scrollOrig){scrollOrig=window.scrollTo; window.scrollTo=function(a,b){ var y=(a&&typeof a==='object')?(a.top||0):(b||0); if(sh)sh.scrollTop=y; };}
-    try{localStorage.setItem(KEY,'1');}catch(e){}
+  function enable(m){
+    mode=m||mode; var t=$('topbar');
+    if(!on){ root.style.setProperty('--ipbar',(t?t.offsetHeight:60)+'px'); on=true; root.classList.add('ip-frame');
+      var sh=document.querySelector('#zoom-root .app-shell');
+      if(!scrollOrig){scrollOrig=window.scrollTo; window.scrollTo=function(a,b){ var y=(a&&typeof a==='object')?(a.top||0):(b||0); if(sh)sh.scrollTop=y; };}
+    }
+    sheets(SZ[mode][0],false); fit(); poke();
+    try{localStorage.setItem(KEY,mode);}catch(e){}
   }
   function disable(){
-    if(!on)return; on=false; restore(); root.classList.remove('ip-frame');
-    ['--iph','--ipw','--ipbar'].forEach(function(v){root.style.removeProperty(v);});
+    if(!on)return; on=false; sheets(0,true); root.classList.remove('ip-frame');
+    ['--ipw','--iph','--ips','--ipbar'].forEach(function(v){root.style.removeProperty(v);});
     if(scrollOrig){window.scrollTo=scrollOrig;scrollOrig=null;}
     try{localStorage.removeItem(KEY);}catch(e){}
-    setTimeout(function(){window.dispatchEvent(new Event('resize'));if(window.tkvColInit)window.tkvColInit();},100);
+    poke();
   }
-  function toggle(){ on?disable():enable(); }
   function boot(){
     var r=document.querySelector('#topbar .tb-right'); if(!r)return;
-    var b=document.createElement('button'); b.id='ip-btn'; b.type='button'; b.textContent='📱'; b.title='Giao diện iPhone Pro Max (bấm lại để thoát)'; b.onclick=toggle; r.insertBefore(b,r.firstChild);
-    var x=document.createElement('button'); x.id='ip-exit'; x.type='button'; x.textContent='🖥️ Thoát giao diện iPhone (Esc)'; x.onclick=disable; document.body.appendChild(x);
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&on&&!document.querySelector('#tb-pop.on'))disable(); });
-    window.addEventListener('resize',function(){ if(on){ var W=size(); walkSheets(W); bar(); } });
-    new MutationObserver(function(){ if(on)walkSheets(size()); }).observe(document.head,{childList:true});
-    try{ if(localStorage.getItem(KEY)==='1'&&window.innerWidth>=900)enable(); }catch(e){}
+    var b=document.createElement('button'); b.id='ip-btn'; b.type='button'; b.textContent='iPad'; b.title='Giao diện iPad Pro (bấm lại để thoát)'; b.onclick=function(){on?disable():enable();}; r.insertBefore(b,r.firstChild);
+    var c=document.createElement('div'); c.id='ip-ctl';
+    c.innerHTML='<button type="button" id="ip-rot">⟳ Xoay ngang/dọc</button><button type="button" id="ip-exit">🖥️ Thoát iPad (Esc)</button>'; document.body.appendChild(c);
+    $('ip-rot').onclick=function(){enable(mode==='l'?'p':'l');}; $('ip-exit').onclick=disable;
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&on)disable(); });
+    window.addEventListener('resize',function(){ if(on)fit(); });
+    new MutationObserver(function(){ if(on)sheets(SZ[mode][0],false); }).observe(document.head,{childList:true});
+    try{ var v=localStorage.getItem(KEY); if(v&&window.innerWidth>=900)enable(v==='p'?'p':'l'); }catch(e){}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
