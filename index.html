@@ -2978,7 +2978,7 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
       <div class="field">
         <label class="field-label">🚫 Từ khoá loại trừ (không phân biệt HOA/thường)</label>
         <textarea class="input cfg-textarea" id="cfg-exclude-keywords" rows="2" style="resize:vertical;line-height:1.8;font-size:13px"></textarea>
-        <div class="upload-hint">Mặc định: seduxen, phenobarbital. Mỗi dòng một từ khoá (hoặc cách nhau bằng dấu phẩy). Thuốc có tên chứa từ khoá sẽ không hiện trong Biên bản.</div>
+        <div class="upload-hint">Mỗi dòng một từ khoá. Biên bản luôn loại seduxen và phenobarbital; thuốc muốn loại thêm thì ghi vào đây rồi bấm Lưu.</div>
       </div>
     </div>
   </div>
@@ -3276,7 +3276,7 @@ const DEFAULTS = {
     'Osaphine 10mg/1ml',
     'Zodalan 5mg/1ml',
   ],
-  excludeKeywords: ['seduxen', 'phenobarbital'],
+  excludeKeywords: ['seduxen'],
   // Bản đồ tên
   drugNameMap: { 'Osaphine': 'Osaphine 10mg/1ml', 'Zodalan': 'Zodalan 5mg/1ml' },
   // TheKho
@@ -3340,11 +3340,6 @@ function loadConfig() {
       const parsed = JSON.parse(saved);
       // Migrate: đổi danh xưng cũ sang TS.BSCKII
       if (parsed.chairmanName === 'BSCKII.Nguyễn Thành Trung') parsed.chairmanName = DEFAULTS.chairmanName;
-      if (!parsed.exV2) {
-        const ex = parsed.excludeKeywords || ['seduxen'];
-        if (!ex.some(k => k.toLowerCase() === 'phenobarbital')) ex.push('phenobarbital');
-        parsed.excludeKeywords = ex; parsed.exV2 = true;
-      }
       return { ...DEFAULTS, ...parsed };
     }
   } catch(e) {}
@@ -3457,8 +3452,7 @@ function saveSettings() {
     bbhvXuatBb:  textToLines(get('cfg-bbhv-xuat-bb')),
     bbhvNhapBb:  textToLines(get('cfg-bbhv-nhap-bb')),
     fixedDisplay: textToLines(get('cfg-fixed-display')),
-    excludeKeywords: get('cfg-exclude-keywords').split(/[\n;]|,(?!\d)/).map(s=>s.trim()).filter(Boolean),
-    exV2: true,
+    excludeKeywords: textToLines(get('cfg-exclude-keywords')),
     drugNameMap: textToMap(get('cfg-drug-name-map')),
     tkXuat: textToLines(get('cfg-tk-xuat')),
     tkNhap: textToLines(get('cfg-tk-nhap')),
@@ -3503,7 +3497,7 @@ function saveSettings() {
 // ── RESET SETTINGS ──
 function resetSettings() {
   if (!confirm('Khôi phục toàn bộ cài đặt về mặc định?')) return;
-  CFG = { ...DEFAULTS, exV2: true, cloudUrl: CFG.cloudUrl || '', cloudToken: CFG.cloudToken || '' };
+  CFG = { ...DEFAULTS, cloudUrl: CFG.cloudUrl || '', cloudToken: CFG.cloudToken || '' };
   saveConfig(CFG);
   populateSettingsUI();
   applyConfig();
@@ -3521,8 +3515,8 @@ function normalizeDrugName(name) {
 
 // Override isExcluded check
 function isExcludedDrug(name) {
-  const lower = String(name || '').normalize('NFC').toLowerCase();
-  return CFG.excludeKeywords.some(k => k.trim() && lower.includes(k.trim().normalize('NFC').toLowerCase()));
+  const lower = name.toLowerCase();
+  return CFG.excludeKeywords.some(k => lower.includes(k.toLowerCase()));
 }
 
 // Provide CFG accessors for app logic
@@ -4675,6 +4669,12 @@ function updateDailyPreview(){
   setTimeout(scaleA4Pages,80);
 }
 
+// Biên bản: LUÔN loại seduxen, phenobarbital + các từ khoá trong Cài đặt
+function isExcludedInBB(drug){
+  const norm=v=>String(v||'').normalize('NFC').toLowerCase().trim();
+  const keys=['seduxen','phenobarbital',...(CFG.excludeKeywords||[]).join('\n').split(/[\n;]|,(?!\d)/)].map(norm).filter(Boolean);
+  return keys.some(k=>norm(drug).includes(k));
+}
 function aggregateForBB(dates){
   const dateSet=new Set(dates);
   // Gom theo tên chuẩn (sau khi normalize)
@@ -4690,7 +4690,7 @@ function aggregateForBB(dates){
     const lt=(r.loaiCT||'').toLowerCase().trim();
     if(!BB_XUAT_ALLOWED.includes(lt))continue;
     const name=normalizeDrugName(r.drug);
-    if(isExcludedDrug(r.drug)||isExcludedDrug(name))continue;
+    if(isExcludedInBB(r.drug)||isExcludedInBB(name))continue;
     expMap[name]=(expMap[name]||0)+r.qty;
   }
   for(const r of _rawImport){
@@ -4699,7 +4699,7 @@ function aggregateForBB(dates){
     const lt=(r.loaiCT||'').toLowerCase().trim();
     if(!BB_NHAP_ALLOWED.includes(lt))continue;
     const name=normalizeDrugName(r.drug);
-    if(isExcludedDrug(r.drug)||isExcludedDrug(name))continue;
+    if(isExcludedInBB(r.drug)||isExcludedInBB(name))continue;
     impMap[name]=(impMap[name]||0)+r.qty;
   }
   // Thứ tự hiển thị: FIXED_DRUGS chuẩn trước, rồi extra
