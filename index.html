@@ -2978,13 +2978,8 @@ body:has(#app-bbhv.active #tab-pheno.active) .content-area{max-width:none;width:
       <div class="field">
         <label class="field-label">🚫 Từ khoá loại trừ (không phân biệt HOA/thường)</label>
         <textarea class="input cfg-textarea" id="cfg-exclude-keywords" rows="2" style="resize:vertical;line-height:1.8;font-size:13px"></textarea>
-        <div class="upload-hint">Mặc định: seduxen — Thuốc có tên chứa từ khoá này sẽ bị bỏ qua hoàn toàn</div>
+        <div class="upload-hint">Mặc định: seduxen, phenobarbital. Mỗi dòng một từ khoá (hoặc cách nhau bằng dấu phẩy). Thuốc có tên chứa từ khoá sẽ không hiện trong Biên bản.</div>
       </div>
-<div class="field">
-<label class="field-label">🚫 Loại trừ khỏi Biên bản (mỗi dòng một từ khoá, không phân biệt HOA/thường)</label>
-<textarea class="input cfg-textarea" id="cfg-bb-exclude" rows="3" style="resize:vertical;line-height:1.8;font-size:13px"></textarea>
-<div class="upload-hint">Thuốc có tên chứa từ khoá sẽ không hiện trong Biên bản (xem trước, in, xuất Word). Bấm Lưu cài đặt là áp dụng ngay.</div>
-</div>
     </div>
   </div>
 
@@ -3281,8 +3276,7 @@ const DEFAULTS = {
     'Osaphine 10mg/1ml',
     'Zodalan 5mg/1ml',
   ],
-  excludeKeywords: ['seduxen'],
-  bbExcludeKeywords: ['phenobarbital'],
+  excludeKeywords: ['seduxen', 'phenobarbital'],
   // Bản đồ tên
   drugNameMap: { 'Osaphine': 'Osaphine 10mg/1ml', 'Zodalan': 'Zodalan 5mg/1ml' },
   // TheKho
@@ -3346,6 +3340,11 @@ function loadConfig() {
       const parsed = JSON.parse(saved);
       // Migrate: đổi danh xưng cũ sang TS.BSCKII
       if (parsed.chairmanName === 'BSCKII.Nguyễn Thành Trung') parsed.chairmanName = DEFAULTS.chairmanName;
+      if (!parsed.exV2) {
+        const ex = parsed.excludeKeywords || ['seduxen'];
+        if (!ex.some(k => k.toLowerCase() === 'phenobarbital')) ex.push('phenobarbital');
+        parsed.excludeKeywords = ex; parsed.exV2 = true;
+      }
       return { ...DEFAULTS, ...parsed };
     }
   } catch(e) {}
@@ -3403,7 +3402,6 @@ function populateSettingsUI() {
   set('cfg-bbhv-nhap-bb',  linesToText(CFG.bbhvNhapBb));
   set('cfg-fixed-display', linesToText(CFG.fixedDisplay));
   set('cfg-exclude-keywords', linesToText(CFG.excludeKeywords));
-  set('cfg-bb-exclude', linesToText(CFG.bbExcludeKeywords));
   set('cfg-drug-name-map', mapToText(CFG.drugNameMap));
   set('cfg-tk-xuat', linesToText(CFG.tkXuat));
   set('cfg-tk-nhap', linesToText(CFG.tkNhap));
@@ -3459,8 +3457,8 @@ function saveSettings() {
     bbhvXuatBb:  textToLines(get('cfg-bbhv-xuat-bb')),
     bbhvNhapBb:  textToLines(get('cfg-bbhv-nhap-bb')),
     fixedDisplay: textToLines(get('cfg-fixed-display')),
-    excludeKeywords: textToLines(get('cfg-exclude-keywords')),
-    bbExcludeKeywords: textToLines(get('cfg-bb-exclude')),
+    excludeKeywords: get('cfg-exclude-keywords').split(/[\n;]|,(?!\d)/).map(s=>s.trim()).filter(Boolean),
+    exV2: true,
     drugNameMap: textToMap(get('cfg-drug-name-map')),
     tkXuat: textToLines(get('cfg-tk-xuat')),
     tkNhap: textToLines(get('cfg-tk-nhap')),
@@ -3495,7 +3493,7 @@ function saveSettings() {
   };
   saveConfig(CFG);
   applyConfig();
-  if (aggregatedData.length && typeof updateDailyPreview === 'function') updateDailyPreview();
+  if (aggregatedData.length) updateDailyPreview();
   if (typeof tonInitSheetPanel === 'function') { const sl = document.getElementById('cloud-ton-month'); if (sl) sl.dataset.loaded = ''; tonInitSheetPanel(true); }
   const ok = document.getElementById('cfg-save-ok');
   ok.classList.remove('hidden');
@@ -3505,7 +3503,7 @@ function saveSettings() {
 // ── RESET SETTINGS ──
 function resetSettings() {
   if (!confirm('Khôi phục toàn bộ cài đặt về mặc định?')) return;
-  CFG = { ...DEFAULTS, cloudUrl: CFG.cloudUrl || '', cloudToken: CFG.cloudToken || '' };
+  CFG = { ...DEFAULTS, exV2: true, cloudUrl: CFG.cloudUrl || '', cloudToken: CFG.cloudToken || '' };
   saveConfig(CFG);
   populateSettingsUI();
   applyConfig();
@@ -3523,8 +3521,8 @@ function normalizeDrugName(name) {
 
 // Override isExcluded check
 function isExcludedDrug(name) {
-  const lower = name.toLowerCase();
-  return CFG.excludeKeywords.some(k => lower.includes(k.toLowerCase()));
+  const lower = String(name || '').normalize('NFC').toLowerCase();
+  return CFG.excludeKeywords.some(k => k.trim() && lower.includes(k.trim().normalize('NFC').toLowerCase()));
 }
 
 // Provide CFG accessors for app logic
@@ -4692,6 +4690,7 @@ function aggregateForBB(dates){
     const lt=(r.loaiCT||'').toLowerCase().trim();
     if(!BB_XUAT_ALLOWED.includes(lt))continue;
     const name=normalizeDrugName(r.drug);
+    if(isExcludedDrug(r.drug)||isExcludedDrug(name))continue;
     expMap[name]=(expMap[name]||0)+r.qty;
   }
   for(const r of _rawImport){
@@ -4700,18 +4699,13 @@ function aggregateForBB(dates){
     const lt=(r.loaiCT||'').toLowerCase().trim();
     if(!BB_NHAP_ALLOWED.includes(lt))continue;
     const name=normalizeDrugName(r.drug);
+    if(isExcludedDrug(r.drug)||isExcludedDrug(name))continue;
     impMap[name]=(impMap[name]||0)+r.qty;
   }
   // Thứ tự hiển thị: FIXED_DRUGS chuẩn trước, rồi extra
   const FIXED_DISPLAY=typeof getCfgFixedDisplay==='function' ? getCfgFixedDisplay() : ["Diazepam 10mg/2ml","Ephedrine Aguettant 3mg/ml","Fentanyl B.Braun 0.1mg/2ml","Morphin 30mg","Osaphine 10mg/1ml","Zodalan 5mg/1ml"];
   const rows=[]; let stt=1;
   const seen=new Set();
-  // Loại trừ khỏi Biên bản theo Cài đặt
-  const bbSkip=(CFG.bbExcludeKeywords||[]).map(k=>k.trim().normalize('NFC').toLowerCase()).filter(Boolean);
-  for(const m of [expMap,impMap]) for(const n of Object.keys(m)){
-    const low=n.normalize('NFC').toLowerCase();
-    if(bbSkip.some(k=>low.includes(k))) delete m[n];
-  }
   for(const drug of FIXED_DISPLAY){
     seen.add(drug);
     const x=expMap[drug]||0,t=impMap[drug]||0;
